@@ -1,0 +1,13 @@
+{
+  "name": "farmbid-root",
+  "version": "1.0.0",
+  "description": "FarmBid - Premium Farm-to-Marketplace Agricultural Auction Platform",
+  "scripts": {
+    "start": "node server/src/index.js",
+    "server": "node server/src/index.js",
+    "client": "cd client && npm run dev",
+    "build": "cd client && npm run build"
+  },
+  "author": "FarmBid Team",
+  "license": "ISC"
+}

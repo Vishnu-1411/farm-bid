@@ -1,0 +1,249 @@
+const { query } = require('../config/db');
+
+exports.getSellerDashboard = async (req, res) => {
+  try {
+    const sellerId = req.user.id;
+
+    // 1. Summary stats
+    const statsRes = await query(
+      `SELECT
+        COUNT(*) as total_listings,
+        COUNT(*) FILTER (WHERE status = 'live') as active_auctions,
+        COUNT(*) FILTER (WHERE status = 'completed') as completed_auctions,
+        COUNT(*) FILTER (WHERE status = 'upcoming') as upcoming_auctions,
+        COALESCE(SUM(current_bid) FILTER (WHERE status = 'completed'), 0) as total_earnings,
+        COALESCE(SUM(total_bids), 0) as total_bids_received
+       FROM listings
+       WHERE seller_id = $1`,
+      [sellerId]
+    );
+
+    const stats = statsRes.rows[0];
+
+    // 2. Listings
+    const listingsRes = await query(
+      `SELECT
+        l.*,
+        c.name as category_name,
+        c.slug as category_slug,
+        w.name as winner_name
+       FROM listings l
+       LEFT JOIN categories c ON l.category_id = c.id
+       LEFT JOIN users w ON l.winner_id = w.id
+       WHERE l.seller_id = $1
+       ORDER BY l.created_at DESC`,
+      [sellerId]
+    );
+
+    // 3. Recent incoming bids on seller's items
+    const recentBidsRes = await query(
+      `SELECT
+        b.id,
+        b.amount,
+        b.created_at,
+        b.listing_id,
+        l.title as listing_title,
+        l.status as listing_status,
+        u.name as bidder_name,
+        u.avatar as bidder_avatar
+       FROM bids b
+       JOIN listings l ON b.listing_id = l.id
+       JOIN users u ON b.bidder_id = u.id
+       WHERE l.seller_id = $1
+       ORDER BY b.created_at DESC
+       LIMIT 15`,
+      [sellerId]
+    );
+
+    // 4. Sold orders
+    const ordersRes = await query(
+      `SELECT
+        o.*,
+        l.title as listing_title,
+        l.images as listing_images,
+        b.name as buyer_name,
+        b.email as buyer_email,
+        b.phone as buyer_phone
+       FROM orders o
+       JOIN listings l ON o.listing_id = l.id
+       JOIN users b ON o.buyer_id = b.id
+       WHERE o.seller_id = $1
+       ORDER BY o.created_at DESC`,
+      [sellerId]
+    );
+
+    // 5. Verification info
+    const userRes = await query(
+      `SELECT is_verified, verification_doc, rating, review_count, farm_name FROM users WHERE id = $1`,
+      [sellerId]
+    );
+
+    res.json({
+      stats: {
+        totalListings: parseInt(stats.total_listings, 10),
+        activeAuctions: parseInt(stats.active_auctions, 10),
+        completedAuctions: parseInt(stats.completed_auctions, 10),
+        upcomingAuctions: parseInt(stats.upcoming_auctions, 10),
+        totalEarnings: parseFloat(stats.total_earnings),
+        totalBidsReceived: parseInt(stats.total_bids_received, 10)
+      },
+      sellerProfile: userRes.rows[0],
+      listings: listingsRes.rows,
+      recentBids: recentBidsRes.rows,
+      orders: ordersRes.rows
+    });
+  } catch (err) {
+    console.error('getSellerDashboard error:', err);
+    res.status(500).json({ error: 'Failed to retrieve seller dashboard data.' });
+  }
+};
+
+exports.getBuyerDashboard = async (req, res) => {
+  try {
+    const buyerId = req.user.id;
+
+    // 1. Distinct listings user has bid on
+    const userBids = await query(
+      `SELECT
+        l.id as listing_id,
+        l.title,
+        l.images,
+        l.status,
+        l.current_bid,
+        l.starting_price,
+        l.bid_increment,
+        l.end_time,
+        l.winner_id,
+        c.name as category_name,
+        s.name as seller_name,
+        s.farm_name,
+        MAX(b.amount) as my_highest_bid,
+        COUNT(b.id) as my_bids_count
+       FROM bids b
+       JOIN listings l ON b.listing_id = l.id
+       LEFT JOIN categories c ON l.category_id = c.id
+       LEFT JOIN users s ON l.seller_id = s.id
+       WHERE b.bidder_id = $1
+       GROUP BY l.id, l.title, l.images, l.status, l.current_bid, l.starting_price, l.bid_increment, l.end_time, l.winner_id, c.name, s.name, s.farm_name
+       ORDER BY l.end_time ASC`,
+      [buyerId]
+    );
+
+    // Calculate winning status
+    const activeBids = userBids.rows.map(item => {
+      const isLive = item.status === 'live';
+      const isHighest = parseFloat(item.my_highest_bid) === parseFloat(item.current_bid);
+      return {
+        ...item,
+        is_winning: isHighest,
+        status_label: isLive ? (isHighest ? 'Leading Bidder' : 'Outbid') : (item.winner_id === buyerId ? 'Won' : 'Ended')
+      };
+    });
+
+    const leadingCount = activeBids.filter(b => b.status === 'live' && b.is_winning).length;
+    const outbidCount = activeBids.filter(b => b.status === 'live' && !b.is_winning).length;
+
+    // 2. Won auctions and orders
+    const ordersRes = await query(
+      `SELECT
+        o.*,
+        l.title as listing_title,
+        l.images as listing_images,
+        l.type as listing_type,
+        s.name as seller_name,
+        s.farm_name,
+        s.phone as seller_phone,
+        s.location as seller_location
+       FROM orders o
+       JOIN listings l ON o.listing_id = l.id
+       JOIN users s ON o.seller_id = s.id
+       WHERE o.buyer_id = $1
+       ORDER BY o.created_at DESC`,
+      [buyerId]
+    );
+
+    const totalSpent = ordersRes.rows.reduce((sum, o) => sum + parseFloat(o.amount || 0), 0);
+
+    // 3. Wishlist items
+    const wishlistRes = await query(
+      `SELECT
+        w.id as wishlist_id,
+        w.created_at as saved_at,
+        l.*,
+        c.name as category_name,
+        s.name as seller_name,
+        s.farm_name,
+        s.rating as seller_rating
+       FROM wishlist w
+       JOIN listings l ON w.listing_id = l.id
+       LEFT JOIN categories c ON l.category_id = c.id
+       LEFT JOIN users s ON l.seller_id = s.id
+       WHERE w.user_id = $1
+       ORDER BY w.created_at DESC`,
+      [buyerId]
+    );
+
+    // 4. Notifications
+    const notifsRes = await query(
+      `SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20`,
+      [buyerId]
+    );
+
+    res.json({
+      stats: {
+        activeBidsCount: activeBids.filter(b => b.status === 'live').length,
+        leadingCount,
+        outbidCount,
+        wonCount: ordersRes.rows.length,
+        totalSpent,
+        wishlistCount: wishlistRes.rows.length
+      },
+      activeBids,
+      orders: ordersRes.rows,
+      wishlist: wishlistRes.rows,
+      notifications: notifsRes.rows
+    });
+  } catch (err) {
+    console.error('getBuyerDashboard error:', err);
+    res.status(500).json({ error: 'Failed to retrieve buyer dashboard data.' });
+  }
+};
+
+exports.updateOrderStatus = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { status, tracking_number } = req.body;
+
+    const result = await query(
+      `UPDATE orders
+       SET status = COALESCE($1, status),
+           tracking_number = COALESCE($2, tracking_number)
+       WHERE id = $3
+       RETURNING *`,
+      [status, tracking_number, orderId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+
+    const order = result.rows[0];
+
+    // Notify buyer of tracking/status update
+    await query(
+      `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
+      [
+        order.buyer_id,
+        `Order Update: Status is now ${order.status.replace('_', ' ').toUpperCase()}`,
+        tracking_number ? `Shipment tracking updated: ${tracking_number}` : `Your order #${order.id} status changed to ${order.status}`,
+        'order_status',
+        '/dashboard/buyer?tab=orders'
+      ]
+    );
+
+    res.json({ message: 'Order status updated successfully.', order });
+  } catch (err) {
+    console.error('updateOrderStatus error:', err);
+    res.status(500).json({ error: 'Failed to update order status.' });
+  }
+};
