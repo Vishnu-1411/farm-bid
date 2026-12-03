@@ -195,7 +195,7 @@ export default function Navbar() {
                 <Link
                   to="/dashboard/buyer?tab=wishlist"
                   title="View Saved Wishlist"
-                  className="relative p-2 text-slate-600 hover:text-coral hover:bg-coral/10 rounded-full transition-all"
+                  className="relative hidden sm:inline-flex p-2 text-slate-600 hover:text-coral hover:bg-coral/10 rounded-full transition-all"
                 >
                   <Heart className="w-5 h-5" />
                   {wishlistCount > 0 && (
@@ -206,7 +206,7 @@ export default function Navbar() {
                 </Link>
 
                 {/* Notifications Dropdown */}
-                <div className="relative" ref={notifRef}>
+                <div className="relative hidden sm:block" ref={notifRef}>
                   <button
                     onClick={() => {
                       setNotifDropdownOpen(!notifDropdownOpen);
@@ -424,7 +424,7 @@ export default function Navbar() {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2">
                 <Link
                   to="/login"
                   className="px-3.5 py-1.5 text-xs font-semibold text-forest-900 hover:text-fresh transition-colors"
@@ -485,6 +485,13 @@ export default function Navbar() {
 
             {!isAuthenticated && (
               <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
+                <Link
+                  to="/register?role=buyer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-2.5 text-center text-xs font-bold text-forest-900 bg-forest-100 rounded-xl"
+                >
+                  Create a Buyer Account
+                </Link>
                 <Link
                   to="/register?role=seller"
                   onClick={() => setMobileMenuOpen(false)}
