@@ -356,7 +356,7 @@ export default function Navbar() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-[min(14rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-modal border border-forest-900/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="fixed right-3 top-[4.5rem] w-[min(14rem,calc(100vw-1.5rem))] sm:absolute sm:right-0 sm:top-auto sm:mt-2 bg-white rounded-2xl shadow-modal border border-forest-900/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                       <div className="px-4 py-2 border-b border-gray-100">
                         <p className="text-sm font-bold text-forest-900 truncate">{user.name}</p>
                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
