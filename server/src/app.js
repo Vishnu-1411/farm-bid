@@ -61,9 +61,12 @@ app.get('/api/cron/auctions', async (req, res) => {
   }
 });
 
-// Local unified-server fallback. Vercel serves the Vite build as static output.
-const clientDist = path.resolve(__dirname, '../../client/dist');
-if (fs.existsSync(clientDist)) {
+// Serve the packaged frontend on Render, with the workspace build as a fallback.
+const clientDist = [
+  path.resolve(__dirname, '../public'),
+  path.resolve(__dirname, '../../client/dist')
+].find((directory) => fs.existsSync(path.join(directory, 'index.html')));
+if (clientDist) {
   app.use(express.static(clientDist));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/socket.io/')) return next();
