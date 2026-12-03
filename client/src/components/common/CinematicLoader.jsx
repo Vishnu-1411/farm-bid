@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Sprout } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const copy = {
   en: {
@@ -31,13 +32,10 @@ const copy = {
 };
 
 export default function CinematicLoader({ onFinish, duration = 2800 }) {
+  const { language, setLanguage } = useLanguage();
   const [progress, setProgress] = useState(0);
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isFadingOut, setIsFadingOut] = useState(false);
-  const [language, setLanguage] = useState(() => {
-    try { return localStorage.getItem('farmbid-language') === 'ta' ? 'ta' : 'en'; }
-    catch { return 'en'; }
-  });
   const text = copy[language];
 
   useEffect(() => {
@@ -58,7 +56,6 @@ export default function CinematicLoader({ onFinish, duration = 2800 }) {
 
   const changeLanguage = (nextLanguage) => {
     setLanguage(nextLanguage);
-    try { localStorage.setItem('farmbid-language', nextLanguage); } catch { /* Storage may be disabled. */ }
   };
 
   const finishEarly = () => {
@@ -85,11 +82,11 @@ export default function CinematicLoader({ onFinish, duration = 2800 }) {
         <div className="mb-8 flex h-20 w-20 items-center justify-center rounded-[1.65rem] border border-white/70 bg-white p-2 shadow-[0_20px_80px_rgba(0,0,0,.35)] sm:h-24 sm:w-24">
           <img src="/farmbid-logo.png" alt="FarmBid" className="h-full w-full object-contain" />
         </div>
-        <p className="mb-4 text-[10px] font-bold tracking-[0.34em] text-emerald-200/80 sm:text-xs">{text.eyebrow}</p>
+        <p className="mb-4 text-[10px] font-bold tracking-[0.34em] text-white sm:text-xs">{text.eyebrow}</p>
         <h1 className="font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">{text.headline}</h1>
-        <p className="mt-5 max-w-xl text-sm leading-6 text-emerald-50/70 sm:text-base">{text.subhead}</p>
+        <p className="mt-5 max-w-xl text-sm leading-6 text-white/95 sm:text-base">{text.subhead}</p>
 
-        <div className="mt-12 flex min-h-6 items-center gap-2.5 text-xs text-white/70 sm:text-sm" aria-live="polite">
+        <div className="mt-12 flex min-h-6 items-center gap-2.5 text-xs text-white/95 sm:text-sm" aria-live="polite">
           <Sprout className="h-4 w-4 shrink-0 text-emerald-300" />
           <span key={`${language}-${currentMessageIndex}`} className="animate-in fade-in duration-500">{text.steps[currentMessageIndex]}</span>
         </div>
@@ -97,15 +94,15 @@ export default function CinematicLoader({ onFinish, duration = 2800 }) {
           <div className="h-1 overflow-hidden rounded-full bg-white/10">
             <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-200 transition-[width] duration-100" style={{ width: `${progress}%` }} />
           </div>
-          <div className="mt-3 flex items-center justify-between text-[9px] font-semibold tracking-[0.2em] text-white/40">
+          <div className="mt-3 flex items-center justify-between text-[9px] font-semibold tracking-[0.2em] text-white/90">
             <span>{text.loading}</span><span>{String(progress).padStart(2, '0')}%</span>
           </div>
         </div>
-        <button type="button" onClick={finishEarly} className="mt-8 inline-flex items-center gap-1.5 text-xs text-white/55 transition hover:text-white">
+        <button type="button" onClick={finishEarly} className="mt-8 inline-flex items-center gap-1.5 text-xs text-white/85 transition hover:text-white">
           {text.skip}<ArrowUpRight className="h-3.5 w-3.5" />
         </button>
       </main>
-      <div className="absolute bottom-6 left-0 right-0 text-center text-[9px] tracking-[0.28em] text-white/25">FARMBID</div>
+      <div className="absolute bottom-6 left-0 right-0 text-center text-[9px] tracking-[0.28em] text-white/70">FARMBID</div>
     </div>
   );
 }

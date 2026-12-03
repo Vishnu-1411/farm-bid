@@ -18,9 +18,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function Navbar() {
   const { user, isAuthenticated, isSeller, isAdmin, logout } = useAuth();
+  const { language, setLanguage } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -182,7 +184,11 @@ export default function Navbar() {
           </form>
 
           {/* Right Action Icons & Auth */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center rounded-full border border-forest-900/15 bg-white p-0.5 text-[10px] font-bold" aria-label="Choose language">
+              <button type="button" onClick={() => setLanguage('en')} aria-pressed={language === 'en'} className={`rounded-full px-2 py-1 ${language === 'en' ? 'bg-forest-900 text-white' : 'text-slate-600'}`}>EN</button>
+              <button type="button" onClick={() => setLanguage('ta')} aria-pressed={language === 'ta'} className={`rounded-full px-2 py-1 ${language === 'ta' ? 'bg-forest-900 text-white' : 'text-slate-600'}`}>தமிழ்</button>
+            </div>
             {isAuthenticated ? (
               <>
                 {/* Wishlist Link */}

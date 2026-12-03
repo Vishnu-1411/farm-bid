@@ -16,6 +16,7 @@ import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider, useSocket } from './context/SocketContext';
+import { LanguageProvider } from './context/LanguageContext';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -90,6 +91,7 @@ function MainLayout() {
 
 export default function App() {
   return (
+    <LanguageProvider>
     <AuthProvider>
       <SocketProvider>
         <Router>
@@ -97,5 +99,6 @@ export default function App() {
         </Router>
       </SocketProvider>
     </AuthProvider>
+    </LanguageProvider>
   );
 }
