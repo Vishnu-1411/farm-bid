@@ -68,11 +68,11 @@ export default function Register() {
         </div>
 
         {/* Role Toggle Switch */}
-        <div className="grid grid-cols-2 p-1.5 bg-gray-100 border-b border-gray-200 text-xs font-bold">
+        <div className="grid grid-cols-2 gap-1 p-1.5 bg-gray-100 border-b border-gray-200 text-xs font-bold">
           <button
             type="button"
             onClick={() => setRole('buyer')}
-            className={`py-2.5 rounded-xl transition-all ${
+            className={`min-w-0 px-2 py-2.5 leading-snug break-words rounded-xl transition-all ${
               role === 'buyer'
                 ? 'bg-white text-forest-900 shadow-sm'
                 : 'text-slate-500 hover:text-forest-900'
@@ -83,7 +83,7 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setRole('seller')}
-            className={`py-2.5 rounded-xl transition-all ${
+            className={`min-w-0 px-2 py-2.5 leading-snug break-words rounded-xl transition-all ${
               role === 'seller'
                 ? 'bg-fresh text-white shadow-sm'
                 : 'text-slate-500 hover:text-forest-900'

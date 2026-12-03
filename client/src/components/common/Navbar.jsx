@@ -125,8 +125,8 @@ export default function Navbar() {
           : 'bg-white/80 backdrop-blur-sm border-b border-forest-900/5 py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 2xl:px-8">
+        <div className="flex min-w-0 items-center justify-between gap-2 xl:gap-3 2xl:gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
             <img
@@ -139,21 +139,21 @@ export default function Navbar() {
                 Farm<span className="text-coral">Bid</span>
                 <span className="ml-1 text-[10px] font-bold text-fresh bg-fresh-muted/50 px-1.5 py-0.5 rounded">TN</span>
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-forest-600 font-semibold -mt-1 hidden sm:block">
+              <span className="text-[10px] uppercase tracking-wider text-forest-600 font-semibold -mt-1 hidden 2xl:block">
                 Direct from Tamil Nadu Farms
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1.5">
+          <nav className="hidden 2xl:flex min-w-0 items-center gap-0.5">
             {navLinks.map((link) => {
               const isActive = location.pathname + location.search === link.path;
               return (
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  className={`whitespace-nowrap px-2 py-1.5 rounded-full text-xs font-medium transition-all ${
                     link.highlight
                       ? 'bg-coral/10 text-coral font-semibold hover:bg-coral/15 flex items-center gap-1.5'
                       : isActive
@@ -171,7 +171,7 @@ export default function Navbar() {
           {/* Search bar */}
           <form
             onSubmit={handleSearchSubmit}
-            className="hidden md:flex items-center relative max-w-xs w-full"
+            className="hidden 2xl:flex items-center relative max-w-[13rem] w-full shrink"
           >
             <input
               type="text"
@@ -184,7 +184,7 @@ export default function Navbar() {
           </form>
 
           {/* Right Action Icons & Auth */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 2xl:gap-3">
             <div className="flex items-center rounded-full border border-forest-900/15 bg-white p-0.5 text-[10px] font-bold" aria-label="Choose language">
               <button type="button" onClick={() => setLanguage('en')} aria-pressed={language === 'en'} className={`rounded-full px-2 py-1 ${language === 'en' ? 'bg-forest-900 text-white' : 'text-slate-600'}`}>EN</button>
               <button type="button" onClick={() => setLanguage('ta')} aria-pressed={language === 'ta'} className={`rounded-full px-2 py-1 ${language === 'ta' ? 'bg-forest-900 text-white' : 'text-slate-600'}`}>தமிழ்</button>
@@ -297,7 +297,7 @@ export default function Navbar() {
                 {isSeller ? (
                   <Link
                     to="/dashboard/seller"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
+                    className="hidden sm:inline-flex max-w-32 truncate items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     Seller Hub
@@ -305,7 +305,7 @@ export default function Navbar() {
                 ) : isAdmin ? (
                   <Link
                     to="/admin"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
+                    className="hidden sm:inline-flex max-w-32 truncate items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
                   >
                     <Gavel className="w-3.5 h-3.5 text-coral" />
                     Admin Panel
@@ -313,7 +313,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     to="/dashboard/buyer"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
+                    className="hidden sm:inline-flex max-w-32 truncate items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     My Bids
@@ -450,7 +450,7 @@ export default function Navbar() {
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-slate-700 hover:text-forest-900 rounded-lg"
+              className="2xl:hidden p-2 text-slate-700 hover:text-forest-900 rounded-lg"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -459,7 +459,7 @@ export default function Navbar() {
 
         {/* Mobile Slide-down Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-3 pt-3 border-t border-gray-100 pb-4 space-y-2 animate-in fade-in slide-in-from-top duration-200">
+          <div className="2xl:hidden mt-3 pt-3 border-t border-gray-100 pb-4 space-y-2 animate-in fade-in slide-in-from-top duration-200">
             {/* Mobile Search */}
             <form onSubmit={handleSearchSubmit} className="relative pb-2">
               <input
