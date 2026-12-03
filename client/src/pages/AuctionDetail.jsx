@@ -420,9 +420,9 @@ export default function AuctionDetail() {
                     {listing.seller_rating == null ? 'New' : parseFloat(listing.seller_rating).toFixed(1)}
                   </span>
                   <span>•</span>
-                  <span>{listing.seller_review_count || 0} completed-order reviews</span>
+                  <span>{listing.seller_review_count || 0} reviews</span>
                 </div>
-                {Number(listing.seller_review_count) > 0 && <p className="mt-1 text-[11px] text-slate-600">Trust {Number(listing.seller_trust_rating).toFixed(1)}/5 · Honesty {Number(listing.seller_honesty_rating).toFixed(1)}/5</p>}
+                {listing.seller_trust_rating != null && listing.seller_honesty_rating != null && <p className="mt-1 text-[11px] text-slate-600">Trust {Number(listing.seller_trust_rating).toFixed(1)}/5 · Honesty {Number(listing.seller_honesty_rating).toFixed(1)}/5</p>}
               </div>
             </div>
 
