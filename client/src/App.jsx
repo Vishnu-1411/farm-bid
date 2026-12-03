@@ -14,6 +14,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import Messages from './pages/Messages';
 import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
+import Settings from './pages/Settings';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider, useSocket } from './context/SocketContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -59,6 +60,14 @@ function GlobalBidTicker() {
 function MainLayout() {
   const [loadingComplete, setLoadingComplete] = useState(false);
 
+  useEffect(() => {
+    try {
+      document.documentElement.style.fontSize = `${localStorage.getItem('farmbid-font-scale') || '100'}%`;
+      document.documentElement.dataset.reduceMotion = localStorage.getItem('farmbid-reduced-motion') || 'false';
+      document.documentElement.dataset.highContrast = localStorage.getItem('farmbid-high-contrast') || 'false';
+    } catch { /* Accessibility defaults remain active if local storage is unavailable. */ }
+  }, []);
+
   return (
     <>
       {!loadingComplete && (
@@ -80,6 +89,7 @@ function MainLayout() {
             <Route path="/messages" element={<Messages />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/about" element={<About />} />
+            <Route path="/settings" element={<Settings />} />
           </Routes>
         </main>
         <Footer />

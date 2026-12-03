@@ -14,7 +14,8 @@ import {
   CheckCircle,
   Clock,
   Sparkles,
-  ShoppingBag
+  ShoppingBag,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -404,6 +405,14 @@ export default function Navbar() {
                           <Sparkles className="w-4 h-4 text-amber-500" />
                           Direct Messages
                         </Link>
+                        <Link
+                          to="/settings"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                        >
+                          <SettingsIcon className="w-4 h-4 text-forest-700" />
+                          Settings
+                        </Link>
                       </div>
 
                       <div className="pt-1 border-t border-gray-100">
@@ -482,6 +491,12 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
+
+            {isAuthenticated && (
+              <Link to="/settings" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-forest-900 hover:bg-forest-50">
+                <SettingsIcon className="w-4 h-4 text-fresh" />Settings
+              </Link>
+            )}
 
             {!isAuthenticated && (
               <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">

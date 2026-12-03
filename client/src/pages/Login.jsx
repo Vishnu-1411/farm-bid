@@ -135,9 +135,9 @@ export default function Login() {
                 <label className="text-xs font-bold text-forest-900">
                   Password
                 </label>
-                <span className="text-[11px] text-fresh font-semibold cursor-pointer hover:underline">
+                <a href={`mailto:support@farmbid.in?subject=FarmBid%20account%20recovery&body=${encodeURIComponent(`Please help me recover access to my FarmBid account (${email}).`)}`} className="text-[11px] text-fresh font-semibold hover:underline">
                   Forgot password?
-                </span>
+                </a>
               </div>
               <div className="relative">
                 <input
