@@ -113,18 +113,18 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-transparent to-black/40" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="max-w-3xl space-y-6">
+        <div className="relative z-10 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28">
+          <div className="w-full min-w-0 max-w-3xl space-y-6">
             {/* Tagline Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold tracking-wide text-forest-100">
-              <span className="w-2 h-2 rounded-full bg-fresh animate-ping" />
-              <span>Tamil Nadu's First Live Agricultural Auction Engine</span>
+            <div className="flex w-fit max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-3 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold tracking-wide text-forest-100">
+              <span className="w-2 h-2 shrink-0 rounded-full bg-fresh animate-ping" />
+              <span className="min-w-0 whitespace-normal">Tamil Nadu's First Live Agricultural Auction Engine</span>
               <span className="text-white/40">•</span>
-              <span className="text-coral font-bold">100% Direct Farmer Payout</span>
+              <span className="min-w-0 whitespace-normal text-coral font-bold">100% Direct Farmer Payout</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight leading-[1.1] text-white">
+            <h1 className="w-full min-w-0 max-w-full break-words text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight leading-[1.1] text-white">
               From Farm to Market. <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#88c980] via-[#E2583E] to-[#F5F1E8]">
                 நேரடி விவசாய ஏலம்.
@@ -132,26 +132,26 @@ export default function Home() {
             </h1>
 
             {/* Supporting Text */}
-            <p className="text-base sm:text-lg text-forest-100/90 leading-relaxed max-w-2xl font-normal">
+            <p className="w-full min-w-0 max-w-2xl break-words text-base sm:text-lg text-forest-100/90 leading-relaxed font-normal">
               Direct live bidding for Tamil Nadu's native Kangayam bulls, Mecheri sheep, country chickens (Naatu Kozhi), GI Tagged Salem mangoes, Dindigul Sirumalai bananas, and Cauvery Delta Seeraga Samba rice. Zero broker commissions.
             </p>
 
             {/* Call to Actions */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex w-full min-w-0 flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
               <Link
                 to="/auctions?status=live"
-                className="px-8 py-4 rounded-2xl text-sm font-bold bg-coral hover:bg-coral-hover text-white shadow-lg shadow-coral/30 hover:shadow-coral/50 transition-all flex items-center gap-2 group active:scale-95"
+                className="w-full min-w-0 sm:w-auto sm:max-w-full px-5 sm:px-8 py-4 rounded-2xl text-sm font-bold bg-coral hover:bg-coral-hover text-white shadow-lg shadow-coral/30 hover:shadow-coral/50 transition-all flex items-center justify-center gap-2 text-center group active:scale-95"
               >
                 <Gavel className="w-4 h-4 transition-transform group-hover:rotate-12" />
-                Explore Live Tamil Nadu Auctions
+                <span className="min-w-0 whitespace-normal">Explore Live Tamil Nadu Auctions</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
                 to="/register?role=seller"
-                className="px-8 py-4 rounded-2xl text-sm font-bold bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 transition-all flex items-center gap-2 active:scale-95"
+                className="w-full min-w-0 sm:w-auto sm:max-w-full px-5 sm:px-8 py-4 rounded-2xl text-sm font-bold bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 transition-all flex items-center justify-center gap-2 text-center active:scale-95"
               >
                 <Leaf className="w-4 h-4 text-fresh-light" />
-                Start Selling Produce & Livestock
+                <span className="min-w-0 whitespace-normal">Start Selling Produce & Livestock</span>
               </Link>
             </div>
 
