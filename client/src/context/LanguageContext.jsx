@@ -472,7 +472,79 @@ const tamil = {
   "Skip introduction": "அறிமுகத்தைத் தவிர்க்கவும்",
   "A fairer market,": "நியாயமான சந்தை,",
   "rooted in the land.": "மண்ணோடு இணைந்தது.",
-  "A trusted place for farmers and buyers to trade direct.": "விவசாயிகளும் வாங்குபவர்களும் நேரடியாக வர்த்தகம் செய்யும் நம்பகமான இடம்."
+  "A trusted place for farmers and buyers to trade direct.": "விவசாயிகளும் வாங்குபவர்களும் நேரடியாக வர்த்தகம் செய்யும் நம்பகமான இடம்.",
+  "Direct live bidding for Tamil Nadu's native Kangayam bulls, Mecheri sheep, country chickens (Naatu Kozhi), GI Tagged Salem mangoes, Dindigul Sirumalai bananas, and Cauvery Delta Seeraga Samba rice. Zero broker commissions.": "தமிழ்நாட்டின் காங்கேயம் மாடுகள், மேச்சேரி செம்மறியாடுகள், நாட்டுக்கோழிகள், சேலம் மல்கோவா மாம்பழங்கள், சிறுமலை வாழைப்பழங்கள் மற்றும் காவிரி டெல்டா சீரக சம்பா அரிசிக்கு நேரடி ஏலம். தரகர் கமிஷன் இல்லை.",
+  "REAL-TIME BIDDING FLOOR": "நேரடி ஏல அரங்கு",
+  "AGRICULTURAL CATALOG": "வேளாண் பட்டியல்",
+  "HAND-PICKED AUCTIONS": "தேர்ந்தெடுக்கப்பட்ட ஏலங்கள்",
+  "TRANSPARENT AGRICULTURAL TRADING": "வெளிப்படையான வேளாண் வர்த்தகம்",
+  "PLATFORM ADVANTAGES": "தளத்தின் சிறப்புகள்",
+  "RANCHES & ORCHARDS": "கால்நடை மற்றும் தோட்டப் பண்ணைகள்",
+  "REAL STORIES": "உண்மையான அனுபவங்கள்",
+  "LIVE DATABASE VERIFICATION": "நேரடி தரவுத்தளச் சரிபார்ப்பு",
+  "COMMON QUESTIONS": "பொதுவான கேள்விகள்",
+  "Upload high-resolution media, specify pedigree EPDs, vaccination records, harvest dates, and set your starting reserve prices and minimum bid increments with custom auction durations.": "உயர்தரப் படங்கள் அல்லது காணொளி, இனவழி விவரங்கள், தடுப்பூசிப் பதிவுகள், அறுவடைத் தேதிகளைச் சேர்த்து, தொடக்க விலை, குறைந்தபட்ச ஏல ஏற்றம் மற்றும் ஏலக் காலத்தை அமைக்கவும்.",
+  "The trusted bridge between independent producers and commercial buyers.": "தனித்த உற்பத்தியாளர்களையும் வணிக வாங்குபவர்களையும் இணைக்கும் நம்பகமான பாலம்.",
+  "Full visibility into competing bids, time remaining, and verified bidder identities with zero secret reserve tricks.": "போட்டி ஏலங்கள், மீதமுள்ள நேரம் மற்றும் சரிபார்க்கப்பட்ட ஏலதாரர்களைத் தெளிவாகக் காணலாம். மறைமுக விலைத் தந்திரங்கள் இல்லை.",
+  "Every seller undergoes credential validation. Veterinary records and harvest dates are mandated before publishing.": "ஒவ்வொரு விற்பனையாளரின் ஆவணங்களும் சரிபார்க்கப்படும். கால்நடை மருத்துவப் பதிவுகள் மற்றும் அறுவடைத் தேதிகள் வெளியீட்டுக்கு முன் தேவை.",
+  "Peak Freshness & Superior Genetics": "புதிய விளைபொருட்கள் மற்றும் சிறந்த கால்நடை இனங்கள்",
+  "Produce is harvested directly around auction conclusion. Livestock carries documented pedigrees and vaccination logs.": "ஏலம் முடியும் நேரத்தில் விளைபொருட்கள் அறுவடை செய்யப்படுகின்றன. கால்நடைகளுக்கு இனவழி மற்றும் தடுப்பூசிப் பதிவுகள் உள்ளன.",
+  "Dynamic auctions uncover true market value, ensuring fair compensation for farmers and cost efficiency for buyers.": "நேரடி ஏலங்கள் சந்தை விலையை வெளிப்படுத்தி, விவசாயிகளுக்கு நியாயமான வருவாயையும் வாங்குபவர்களுக்கு மதிப்பையும் வழங்குகின்றன.",
+  "Funds are held securely in escrow until buyer verification. Direct messaging coordinates transport effortlessly.": "வாங்குபவர் உறுதிப்படுத்தும் வரை தொகை பாதுகாப்பாக வைக்கப்படும். நேரடிச் செய்திகள் மூலம் போக்குவரத்தை ஏற்பாடு செய்யலாம்.",
+  "Read direct experiences from producers and buyers trading on FarmBid.": "FarmBid வழியாக வர்த்தகம் செய்யும் விவசாயிகள் மற்றும் வாங்குபவர்களின் அனுபவங்களைப் படியுங்கள்.",
+  "The Pollachi tender coconuts were cut fresh on the auction settlement morning and delivered directly to our organic supermarket in Coimbatore within 12 hours.": "ஏலம் முடிந்த காலையில் பறிக்கப்பட்ட பொள்ளாச்சி இளநீர் 12 மணி நேரத்திற்குள் கோயம்புத்தூரில் உள்ள எங்கள் இயற்கை அங்காடிக்கு நேரடியாக வந்தது.",
+  "The Mecheri sheep starter flock arrived healthy in Madurai via climate-controlled livestock freight. Murugan Natarajan provides unmatched sheep genetics in Tamil Nadu.": "வெப்பநிலை கட்டுப்படுத்தப்பட்ட போக்குவரத்தில் மேச்சேரி செம்மறியாடுகள் ஆரோக்கியமாக மதுரைக்கு வந்தன. தமிழ்நாட்டின் சிறந்த செம்மறி இனங்களை முருகன் நடராஜன் வழங்குகிறார்.",
+  "Top tier GI certified Seeraga Samba rice from Thanjavur. The natural aroma and grain quality were exactly as described. FarmBid eliminates the traditional mandi broker commission.": "தஞ்சாவூரின் GI சான்றளிக்கப்பட்ட சீரக சம்பா அரிசியின் மணமும் தரமும் விவரித்தபடியே இருந்தன. FarmBid வழக்கமான மண்டி தரகர் கமிஷனை நீக்குகிறது.",
+  "The purebred Kangayam breeding bull we won at auction arrived in Kangeyam with complete TANUVAS health documentation. Exceptional hump and temperament. Muthusamy Gounder is preserving authentic Tamil heritage cattle.": "ஏலத்தில் வென்ற காங்கேயம் இனப்பெருக்கக் காளை TANUVAS ஆரோக்கிய ஆவணங்களுடன் வந்தது. முத்துசாமி கவுண்டர் பாரம்பரியத் தமிழ்நாட்டு கால்நடை இனங்களைப் பாதுகாக்கிறார்.",
+  "Queried directly from live database transactions and verified producer listings.": "நேரடி தரவுத்தளப் பரிவர்த்தனைகள் மற்றும் சரிபார்க்கப்பட்ட உற்பத்தியாளர் பட்டியல்களிலிருந்து பெறப்பட்டது.",
+  "REGISTERED FARMERS": "பதிவுசெய்த விவசாயிகள்",
+  "ACTIVE LIVE AUCTIONS": "செயலில் உள்ள நேரடி ஏலங்கள்",
+  "SUCCESSFUL TRANSACTIONS": "வெற்றிகரமான பரிவர்த்தனைகள்",
+  "ACTIVE CATEGORIES": "செயலில் உள்ள வகைகள்",
+  "Everything you need to know about agricultural auctions, bidding, and verification.": "வேளாண் ஏலம், ஏலத்தொகை மற்றும் சரிபார்ப்பு பற்றிய தகவல்கள்.",
+  "How does real-time bidding work on FarmBid?": "FarmBid-ல் நேரடி ஏலம் எப்படிச் செயல்படுகிறது?",
+  "How do I register as a verified farmer or livestock producer?": "சரிபார்க்கப்பட்ட விவசாயி அல்லது கால்நடை உற்பத்தியாளராகப் பதிவு செய்வது எப்படி?",
+  "Are sellers allowed to bid on their own listings?": "விற்பனையாளர்கள் தங்கள் பட்டியலுக்கு ஏலம் விடலாமா?",
+  "How are payments and financial transactions secured?": "பணம் மற்றும் பரிவர்த்தனைகள் எவ்வாறு பாதுகாக்கப்படுகின்றன?",
+  "How is livestock transportation and delivery arranged?": "கால்நடைப் போக்குவரத்து மற்றும் விநியோகம் எவ்வாறு ஏற்பாடு செய்யப்படும்?",
+  "What occurs if an item arrives damaged or not as described?": "பொருள் சேதமடைந்தோ விளக்கத்துக்கு மாறாகவோ வந்தால் என்ன செய்வது?",
+  "FarmBid is the premier agricultural auction marketplace directly linking verified livestock breeders, independent farmers, and wholesale buyers through fair, transparent real-time bidding.": "FarmBid என்பது சரிபார்க்கப்பட்ட கால்நடை வளர்ப்போர், விவசாயிகள் மற்றும் மொத்த வாங்குபவர்களை நியாயமான, வெளிப்படையான நேரடி ஏலத்தில் இணைக்கும் வேளாண் சந்தை.",
+  "Native Cattle & Buffaloes": "நாட்டு மாடுகள் மற்றும் எருமைகள்",
+  "Orchard Fruits": "தோட்டப் பழங்கள்",
+  "Farm Produce & Crops": "பண்ணை விளைபொருட்கள் மற்றும் பயிர்கள்",
+  "LIVESTOCK": "கால்நடைகள்",
+  "PRODUCE": "விளைபொருட்கள்",
+  "FINAL WINNING BID": "இறுதி வெற்றித் தொகை",
+  "bids": "ஏலங்கள்",
+  "View Auction Details": "ஏல விவரங்களைக் காண்க",
+  "Save to Wishlist": "விருப்பப்பட்டியலில் சேமி",
+  "View Auctions →": "ஏலங்களைக் காண்க →",
+  "Pollachi, Coimbatore, Tamil Nadu": "பொள்ளாச்சி, கோயம்புத்தூர், தமிழ்நாடு",
+  "Kangeyam, Tiruppur, Tamil Nadu": "காங்கேயம், திருப்பூர், தமிழ்நாடு",
+  "Thanjavur, Cauvery Delta, Tamil Nadu": "தஞ்சாவூர், காவிரி டெல்டா, தமிழ்நாடு",
+  "Mecheri, Salem District, Tamil Nadu": "மேச்சேரி, சேலம் மாவட்டம், தமிழ்நாடு",
+  "Vishnu, Annur, Tamil Nadu, India": "விஷ்ணு, அன்னூர், தமிழ்நாடு, இந்தியா",
+  "+91 94431 01299 / 1800-425-FARM (Tamil Nadu Support)": "+91 94431 01299 / 1800-425-FARM (தமிழ்நாடு ஆதரவு)",
+  "support@farmbid.in": "support@farmbid.in",
+  "Direct live bidding for Tamil Nadu native cattle, poultry and crops": "தமிழ்நாட்டு மாடுகள், கோழிகள் மற்றும் பயிர்களுக்கு நேரடி ஏலம்",
+  "Bids on FarmBid are recorded and broadcast in real time using WebSocket infrastructure. When a buyer submits a bid higher than the current price plus minimum increment, the auction price instantly updates across all viewers. An anti-sniping extension adds 2 minutes to the countdown if a bid is placed in the final moments, guaranteeing fair competition.": "FarmBid-ல் ஏலத்தொகைகள் உடனுக்குடன் பதிவு செய்யப்பட்டு அனைவருக்கும் காட்டப்படும். தற்போதைய விலை மற்றும் குறைந்தபட்ச ஏற்றத்தை விட அதிகமான தொகையை வாங்குபவர் சமர்ப்பித்தால், ஏல விலை உடனே புதுப்பிக்கப்படும். கடைசி நிமிட ஏலத்துக்கு 2 நிமிடங்கள் கூடுதலாக வழங்கப்படும்.",
+  "Register as a seller and submit your farm details, livestock health records, or organic certification through your Seller Dashboard. Our team reviews your documents before awarding a verified badge.": "விற்பனையாளராகப் பதிவு செய்து பண்ணை விவரங்கள், கால்நடை ஆரோக்கியப் பதிவுகள் அல்லது இயற்கை விவசாயச் சான்றிதழைச் சமர்ப்பிக்கவும். சரிபார்ப்பு அடையாளம் வழங்குவதற்கு முன் எங்கள் குழு ஆவணங்களை ஆய்வு செய்யும்.",
+  "Strictly prohibited. FarmBid implements server-side identity validation preventing sellers or related accounts from bidding on their own listings, ensuring 100% price integrity and transparent auctions.": "இது முற்றிலும் தடைசெய்யப்பட்டுள்ளது. விற்பனையாளர்களும் தொடர்புடைய கணக்குகளும் தங்கள் பட்டியலுக்கு ஏலம் விடுவதை FarmBid தடுக்கிறது.",
+  "When an auction concludes, winning funds are deposited into secure escrow. Funds are only disbursed to the seller once the buyer inspects and confirms receipt of the livestock or farm produce.": "ஏலம் முடிந்ததும் வெற்றித் தொகை பாதுகாப்புப் பணக் கணக்கில் வைக்கப்படும். கால்நடை அல்லது விளைபொருளைப் பெற்றதை வாங்குபவர் உறுதிசெய்த பிறகே விற்பனையாளருக்குத் தொகை வழங்கப்படும்.",
+  "Buyers and sellers communicate directly through the built-in FarmBid messaging portal upon auction completion. Most sellers provide verified climate-controlled livestock freight options or coordinate regional farm staging pickups.": "ஏலம் முடிந்ததும் FarmBid செய்தி வசதி மூலம் வாங்குபவரும் விற்பனையாளரும் நேரடியாகத் தொடர்புகொள்வார்கள். கால்நடைப் போக்குவரத்து அல்லது பண்ணையிலிருந்து எடுப்பதை இருவரும் ஒருங்கிணைக்கலாம்.",
+  "Our Escrow Protection allows buyers to submit a dispute within 48 hours of delivery. In cases where health disclosures or produce quality diverge substantially from the listing, funds remain held in escrow while compliance resolves or refunds the transaction.": "விநியோகத்திற்குப் பிறகு 48 மணி நேரத்திற்குள் வாங்குபவர் புகார் அளிக்கலாம். ஆரோக்கிய விவரங்கள் அல்லது பொருள் தரம் பட்டியலுடன் பொருந்தாவிட்டால், ஆய்வு முடியும் வரை தொகை பாதுகாப்புப் பணக் கணக்கில் இருக்கும்.",
+  "Four generations preserving purebred native Kangayam bulls and cows. Registered with the Kangayam Cattle Research Foundation and TNAU.": "நான்கு தலைமுறைகளாகத் தூய காங்கேயம் மாடுகளைப் பாதுகாக்கும் பண்ணை. காங்கேயம் கால்நடை ஆராய்ச்சி அறக்கட்டளை மற்றும் TNAU-வில் பதிவு செய்யப்பட்டுள்ளது.",
+  "Specializing in tender green coconuts, cold-pressed virgin coconut oil, and native black pepper under agroforestry practices.": "இளநீர், குளிர் அழுத்த தேங்காய் எண்ணெய் மற்றும் பாரம்பரிய மிளகு ஆகியவற்றை வேளாண் காடு வளர்ப்பு முறையில் உற்பத்தி செய்கிறது.",
+  "Cultivating heritage GI Seeraga Samba, Mappillai Samba, and Thanjavur Ponni rice alongside organic Salem Malgoa mangoes.": "பாரம்பரிய GI சீரக சம்பா, மாப்பிள்ளை சம்பா, தஞ்சாவூர் பொன்னி அரிசி மற்றும் இயற்கை சேலம் மல்கோவா மாம்பழங்களைப் பயிரிடுகிறது.",
+  "Breeding certified Mecheri meat sheep and southern Tamil Nadu Kanni goats. Superior disease resistance and native pasture grazing.": "சான்றளிக்கப்பட்ட மேச்சேரி செம்மறியாடுகளையும் தென் தமிழ்நாட்டு கன்னி வெள்ளாடுகளையும் வளர்க்கிறது. நோய் எதிர்ப்பும் மேய்ச்சல் பராமரிப்பும் சிறப்பு.",
+  "COMPLETE": "முடிந்தது",
+  "COMPLETED": "முடிந்தது",
+  "Goats (ஆடுகள்)": "வெள்ளாடுகள்",
+  "Sheep (செம்மறி ஆடு)": "செம்மறியாடுகள்",
+  "Poultry & Country Chicken (நாட்டுக்கோழி)": "கோழிகள் மற்றும் நாட்டுக்கோழிகள்",
+  "Orchard Fruits (பழங்கள்)": "தோட்டப் பழங்கள்",
+  "Farm Produce & Crops (விளைபொருட்கள்)": "பண்ணை விளைபொருட்கள் மற்றும் பயிர்கள்",
+  "Vented Crates": "காற்றோட்டப் பெட்டிகள்"
 };
 
 const textOriginals = new WeakMap();
@@ -490,7 +562,11 @@ function translateValue(value) {
   if (order) return `ஆர்டர் எண் ${order[1]}${order[2]}`;
   const starts = Object.keys(tamil).filter((key) => key.endsWith(':') && cleaned.startsWith(key)).sort((a,b)=>b.length-a.length)[0];
   if (starts) return tamil[starts] + cleaned.slice(starts.length);
-  return null;
+  let partial = cleaned;
+  for (const key of Object.keys(tamil).filter((item) => item.length >= 6 && item.includes(' ')).sort((a,b)=>b.length-a.length)) {
+    if (partial.includes(key)) partial = partial.replaceAll(key, tamil[key]);
+  }
+  return partial === cleaned ? null : partial;
 }
 
 function translateTree(root, language) {
