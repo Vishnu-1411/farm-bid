@@ -126,7 +126,7 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 2xl:px-8">
-        <div className="flex min-w-0 items-center justify-between gap-2 xl:gap-3 2xl:gap-4">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 xl:gap-3 2xl:gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
             <img
@@ -146,7 +146,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden 2xl:flex min-w-0 items-center gap-0.5">
+          <nav className="hidden 2xl:flex min-w-0 shrink items-center gap-0.5">
             {navLinks.map((link) => {
               const isActive = location.pathname + location.search === link.path;
               return (
@@ -171,14 +171,14 @@ export default function Navbar() {
           {/* Search bar */}
           <form
             onSubmit={handleSearchSubmit}
-            className="hidden 2xl:flex items-center relative max-w-[13rem] w-full shrink"
+            className="order-last hidden basis-full 2xl:flex items-center relative w-full max-w-md mx-auto"
           >
             <input
               type="text"
               placeholder="Search Kangayam, Mecheri, Salem Mangoes, Rice..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 text-xs bg-forest-50/70 border border-forest-900/15 rounded-full focus:outline-none focus:ring-2 focus:ring-fresh focus:bg-white transition-all text-slate-900 placeholder-slate-400"
+              className="w-full min-w-0 pl-9 pr-4 py-1.5 text-ellipsis text-xs bg-forest-50/70 border border-forest-900/15 rounded-full focus:outline-none focus:ring-2 focus:ring-fresh focus:bg-white transition-all text-slate-900 placeholder-slate-400"
             />
             <Search className="w-4 h-4 text-forest-600 absolute left-3 pointer-events-none" />
           </form>

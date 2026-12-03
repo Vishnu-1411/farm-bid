@@ -64,10 +64,10 @@ function MainLayout() {
       {!loadingComplete && (
         <CinematicLoader onFinish={() => setLoadingComplete(true)} duration={2600} />
       )}
-      <div className="flex flex-col min-h-screen bg-[#FBF9F5]">
+      <div className="flex min-h-screen w-full min-w-0 max-w-full flex-col overflow-x-clip bg-[#FBF9F5]">
         <ScrollToTop />
         <Navbar />
-        <main className="flex-1">
+        <main className="min-w-0 flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/auctions" element={<Auctions />} />
