@@ -25,6 +25,8 @@ async function initSchema() {
   `);
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS farm_latitude DOUBLE PRECISION;`);
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS farm_longitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS trust_rating NUMERIC(3,2);`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS honesty_rating NUMERIC(3,2);`);
 
   // Categories table
   await query(`
@@ -86,6 +88,7 @@ async function initSchema() {
   `);
   await query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;`);
   await query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS quality_grade VARCHAR(40);`);
   await query(`
     UPDATE listings l
     SET latitude = u.farm_latitude, longitude = u.farm_longitude
@@ -173,6 +176,28 @@ async function initSchema() {
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
   `);
+  await query(`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL;`);
+  await query(`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS reviewer_id INTEGER REFERENCES users(id) ON DELETE SET NULL;`);
+  await query(`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS target_id INTEGER REFERENCES users(id) ON DELETE SET NULL;`);
+  await query(`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS trust_rating INTEGER CHECK (trust_rating >= 1 AND trust_rating <= 5);`);
+  await query(`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS honesty_rating INTEGER CHECK (honesty_rating >= 1 AND honesty_rating <= 5);`);
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS price_offers (
+      id SERIAL PRIMARY KEY,
+      listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+      buyer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      seller_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      offer_amount NUMERIC NOT NULL CHECK (offer_amount > 0),
+      buyer_note VARCHAR(500),
+      counter_amount NUMERIC CHECK (counter_amount > 0),
+      seller_note VARCHAR(500),
+      status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'countered', 'accepted', 'rejected', 'expired')),
+      expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    );
+  `);
 
   // Indexes for high performance
   await query(`CREATE INDEX IF NOT EXISTS idx_listings_status ON listings(status);`);
@@ -182,6 +207,11 @@ async function initSchema() {
   await query(`CREATE INDEX IF NOT EXISTS idx_bids_bidder ON bids(bidder_id);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_messages_users ON messages(sender_id, receiver_id);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);`);
+  await query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_order_reviewer ON reviews(order_id, reviewer_id) WHERE order_id IS NOT NULL AND reviewer_id IS NOT NULL;`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_reviews_target ON reviews(target_id, created_at DESC);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_price_offers_seller_status ON price_offers(seller_id, status, created_at DESC);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_price_offers_buyer_status ON price_offers(buyer_id, status, created_at DESC);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_price_offers_listing ON price_offers(listing_id, status);`);
 
   console.log('Database tables and indexes created successfully.');
 }

@@ -14,7 +14,7 @@ exports.placeBid = async (req, res) => {
     const bidderId = req.user.id;
     const bidderName = req.user.name;
 
-    if (!amount || isNaN(amount)) {
+    if (amount == null || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
       return res.status(400).json({ error: 'Please enter a valid numeric bid amount.' });
     }
 
@@ -22,7 +22,7 @@ exports.placeBid = async (req, res) => {
 
     // Fetch listing with lock / latest state
     const listRes = await query(
-      `SELECT id, seller_id, title, status, starting_price, current_bid, bid_increment, start_time, end_time, total_bids
+      `SELECT id, seller_id, title, status, starting_price, reserve_price, current_bid, bid_increment, start_time, end_time, total_bids
        FROM listings WHERE id = $1`,
       [listingId]
     );
@@ -51,15 +51,16 @@ exports.placeBid = async (req, res) => {
 
     const currentBid = parseFloat(listing.current_bid);
     const startingPrice = parseFloat(listing.starting_price);
+    const reservePrice = listing.reserve_price == null ? startingPrice : parseFloat(listing.reserve_price);
     const bidIncrement = parseFloat(listing.bid_increment || 25);
     const totalBids = parseInt(listing.total_bids, 10);
 
     // 3. Minimum bid validation
     let minRequiredBid;
     if (totalBids === 0) {
-      minRequiredBid = startingPrice;
+      minRequiredBid = Math.max(startingPrice, reservePrice);
     } else {
-      minRequiredBid = Math.round((currentBid + bidIncrement) * 100) / 100;
+      minRequiredBid = Math.max(Math.round((currentBid + bidIncrement) * 100) / 100, reservePrice);
     }
 
     if (bidAmount < minRequiredBid) {

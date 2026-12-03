@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const controller = require('../controllers/offerController');
+const { verifyToken, requireRole } = require('../middleware/auth');
+router.get('/buyer', verifyToken, requireRole(['buyer', 'admin']), controller.getBuyerOffers);
+router.get('/seller', verifyToken, requireRole(['seller', 'admin']), controller.getSellerOffers);
+router.post('/:listingId', verifyToken, requireRole(['buyer', 'admin']), controller.createOffer);
+router.post('/:offerId/respond', verifyToken, requireRole(['seller', 'admin']), controller.respondToOffer);
+router.post('/:offerId/accept-counter', verifyToken, requireRole(['buyer', 'admin']), controller.acceptCounteroffer);
+router.post('/:offerId/decline-counter', verifyToken, requireRole(['buyer', 'admin']), controller.declineCounteroffer);
+module.exports = router;

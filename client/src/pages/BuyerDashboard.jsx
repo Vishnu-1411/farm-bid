@@ -5,6 +5,7 @@ import {
   Trophy,
   Heart,
   Bell,
+  Handshake,
   ShoppingBag,
   Clock,
   ArrowUpRight,
@@ -20,6 +21,7 @@ import AuctionCard from '../components/common/AuctionCard';
 import BidModal from '../components/common/BidModal';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import TrustReviewForm from '../components/common/TrustReviewForm';
 
 export default function BuyerDashboard() {
   const { user } = useAuth();
@@ -29,9 +31,11 @@ export default function BuyerDashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedBidListing, setSelectedBidListing] = useState(null);
+  const [offers, setOffers] = useState([]);
 
   useEffect(() => {
     fetchBuyerDashboard();
+    api.get('/offers/buyer').then(r => setOffers(r.data.offers || [])).catch(() => {});
   }, []);
 
   const fetchBuyerDashboard = async () => {
@@ -148,6 +152,7 @@ export default function BuyerDashboard() {
         {[
           { id: 'bids', label: `Active Bids Tracker (${stats.activeBidsCount})`, icon: Gavel },
           { id: 'orders', label: `Won Auctions & Deliveries (${stats.wonCount})`, icon: Trophy },
+          { id: 'offers', label: `My Offers (${offers.filter(o => ['pending','countered'].includes(o.status)).length})`, icon: Handshake },
           { id: 'wishlist', label: `Saved Wishlist (${stats.wishlistCount})`, icon: Heart },
           { id: 'notifications', label: 'Notifications Center', icon: Bell },
         ].map((tab) => {
@@ -325,13 +330,18 @@ export default function BuyerDashboard() {
                     >
                       Contact Seller Regarding Staging &rarr;
                     </Link>
+                    {ord.status === 'in_transit' && <button onClick={async()=>{try{await api.put(`/dashboard/orders/${ord.id}/status`,{status:'delivered'});fetchBuyerDashboard();}catch(e){alert(e.response?.data?.error||'Could not confirm delivery.');}}} className="rounded-lg bg-forest-900 px-3 py-2 text-xs font-bold text-white">Confirm delivery received</button>}
+                    {ord.status === 'delivered' && <span className="text-xs text-slate-500">Delivery confirmed</span>}
                   </div>
+                  {ord.status === 'delivered' && !ord.reviewed_by_me && <TrustReviewForm orderId={ord.id} targetName={ord.farm_name || ord.seller_name} onSubmitted={fetchBuyerDashboard} />}
                 </div>
               ))
             )}
           </div>
         </div>
       )}
+
+      {currentTab === 'offers' && <div className="rounded-3xl bg-white p-6 space-y-4"><h3 className="font-bold text-lg">My price offers</h3>{offers.length===0?<p className="text-sm text-slate-500">No price offers yet.</p>:offers.map(o=><div key={o.id} className="rounded-xl border p-4 space-y-2"><div className="flex justify-between gap-2"><div><b>{o.listing_title}</b><p className="text-xs text-slate-500">{o.farm_name||o.seller_name} · {o.status}</p></div><b>INR {Number(o.counter_amount||o.offer_amount).toLocaleString('en-IN')}</b></div>{o.status==='countered'&&<div className="flex gap-2"><button onClick={async()=>{await api.post(`/offers/${o.id}/accept-counter`);fetchBuyerDashboard();api.get('/offers/buyer').then(r=>setOffers(r.data.offers||[]));}} className="rounded-lg bg-forest-900 px-3 py-2 text-xs text-white">Accept as public bid</button><button onClick={async()=>{await api.post(`/offers/${o.id}/decline-counter`);api.get('/offers/buyer').then(r=>setOffers(r.data.offers||[]));}} className="rounded-lg border px-3 py-2 text-xs">Decline counter</button></div>}<p className="text-[11px] text-slate-500">If accepted, this amount is submitted as a public auction bid.</p></div>)}</div>}
 
       {/* TAB 3: WISHLIST */}
       {currentTab === 'wishlist' && (

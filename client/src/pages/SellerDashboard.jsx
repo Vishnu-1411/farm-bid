@@ -22,6 +22,9 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import FarmLocationMap from '../components/common/FarmLocationMap';
+import TrustReviewForm from '../components/common/TrustReviewForm';
+
+function OfferRow({offer,onRefresh}) { const [counter,setCounter]=useState(offer.counter_amount||''),[error,setError]=useState(''); const act=async action=>{try{await api.post(`/offers/${offer.id}/respond`,{action,counter_amount:counter});onRefresh();}catch(e){setError(e.response?.data?.error||'Could not update offer.');}}; return <div className="rounded-xl border p-4 space-y-2"><div className="flex justify-between gap-2"><div><b>{offer.buyer_name}</b><p className="text-xs">{offer.listing_title} · {offer.status}</p><p className="text-[11px] text-slate-500">Buyer trust {offer.buyer_trust_rating == null ? 'New' : Number(offer.buyer_trust_rating).toFixed(1)+'/5'} · Honesty {offer.buyer_honesty_rating == null ? 'New' : Number(offer.buyer_honesty_rating).toFixed(1)+'/5'}</p></div><b>INR {Number(offer.status==='countered'?offer.counter_amount:offer.offer_amount).toLocaleString('en-IN')}</b></div>{offer.buyer_note&&<p className="text-xs text-slate-600">{offer.buyer_note}</p>}{['pending','countered'].includes(offer.status)&&<div className="flex flex-wrap gap-2"><button onClick={()=>act('accept')} className="rounded-lg bg-forest-900 px-3 py-2 text-xs text-white">Accept as public bid</button><input type="number" value={counter} onChange={e=>setCounter(e.target.value)} placeholder="Counter amount INR" className="rounded border px-2 text-xs"/><button onClick={()=>act('counter')} className="rounded-lg border px-3 py-2 text-xs">Counter</button><button onClick={()=>act('reject')} className="rounded-lg border px-3 py-2 text-xs">Decline</button></div>}{error&&<p className="text-xs text-red-600">{error}</p>}</div>; }
 
 export default function SellerDashboard() {
   const { user, isSeller, refreshUser } = useAuth();
@@ -37,6 +40,8 @@ export default function SellerDashboard() {
   const [newDesc, setNewDesc] = useState('');
   const [newCatId, setNewCatId] = useState('');
   const [newType, setNewType] = useState('livestock');
+  const [qualityGrade, setQualityGrade] = useState('Good');
+  const [offers, setOffers] = useState([]);
   const [newStartPrice, setNewStartPrice] = useState('');
   const [newReservePrice, setNewReservePrice] = useState('');
   const [newIncrement, setNewIncrement] = useState('50');
@@ -72,6 +77,7 @@ export default function SellerDashboard() {
   useEffect(() => {
     fetchDashboard();
     fetchCategories();
+    api.get('/offers/seller').then(r => setOffers(r.data.offers || [])).catch(() => {});
   }, []);
 
   const fetchDashboard = async () => {
@@ -117,6 +123,7 @@ export default function SellerDashboard() {
       description: newDesc,
       category_id: newCatId,
       type: newType,
+      quality_grade: qualityGrade,
       location: newLocation,
       latitude: Number(farmLatitude),
       longitude: Number(farmLongitude),
@@ -307,6 +314,7 @@ export default function SellerDashboard() {
           { id: 'listings', label: `My Listings (${dashboardData?.listings?.length || 0})`, icon: Package },
           { id: 'create', label: 'Create New Listing', icon: PlusCircle },
           { id: 'orders', label: `Orders & Dispatch (${dashboardData?.orders?.length || 0})`, icon: Truck },
+          { id: 'offers', label: `Buyer Offers (${offers.filter(o => ['pending','countered'].includes(o.status)).length})`, icon: Users },
           { id: 'profile', label: 'Farm Verification', icon: ShieldCheck },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -514,7 +522,7 @@ export default function SellerDashboard() {
             <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-2xl text-xs font-bold">
               <button
                 type="button"
-                onClick={() => setNewType('livestock')}
+                onClick={() => { setNewType('livestock'); setQualityGrade('Good'); }}
                 className={`py-2 rounded-xl transition-all ${
                   newType === 'livestock' ? 'bg-forest-900 text-white shadow-sm' : 'text-slate-600'
                 }`}
@@ -523,7 +531,7 @@ export default function SellerDashboard() {
               </button>
               <button
                 type="button"
-                onClick={() => setNewType('produce')}
+                onClick={() => { setNewType('produce'); setQualityGrade('Grade A'); }}
                 className={`py-2 rounded-xl transition-all ${
                   newType === 'produce' ? 'bg-fresh text-white shadow-sm' : 'text-slate-600'
                 }`}
@@ -695,10 +703,11 @@ export default function SellerDashboard() {
               </div>
             )}
 
+            <div className="rounded-xl border border-forest-900/10 bg-forest-50/50 p-3"><label className="text-xs font-bold text-forest-900">Quality grade</label><select required value={qualityGrade} onChange={e=>setQualityGrade(e.target.value)} className="mt-1 w-full rounded-lg border p-2 text-xs">{(newType === 'livestock' ? ['Excellent','Very Good','Good'] : ['Grade A','Grade B','Standard']).map(g=><option key={g}>{g}</option>)}</select><p className="mt-1 text-[11px] text-slate-500">Set your opening rate based on this declared quality. The declared minimum selling price is the reserve for a sale.</p></div>
             {/* Pricing & Duration */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="text-xs font-bold text-forest-900 block mb-1">Starting Price (₹)</label>
+                <label className="text-xs font-bold text-forest-900 block mb-1">Quality-based opening rate (INR)</label>
                 <input
                   type="number"
                   required
@@ -710,7 +719,11 @@ export default function SellerDashboard() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-forest-900 block mb-1">Min Bid Increment (₹)</label>
+                <label className="text-xs font-bold text-forest-900 block mb-1">Minimum selling price (INR, optional)</label>
+                <input type="number" min={newStartPrice || 1} step="0.01" placeholder="At least opening rate" value={newReservePrice} onChange={e=>setNewReservePrice(e.target.value)} className="w-full p-2 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs font-bold" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-forest-900 block mb-1">Min Bid Increment (INR)</label>
                 <input
                   type="number"
                   placeholder="e.g. 50"
@@ -829,25 +842,27 @@ export default function SellerDashboard() {
                     <div className="space-y-1">
                       <span className="text-slate-400 font-semibold block">Fulfillment Status:</span>
                       <div className="flex items-center gap-2">
-                        <select
+                        {ord.status === 'delivered' ? <span className="text-xs font-bold text-fresh-dark">Buyer confirmed delivery</span> : <select
                           value={ord.status}
                           onChange={(e) => handleUpdateTracking(ord.id, e.target.value, ord.tracking_number)}
                           className="px-2.5 py-1 text-xs font-bold rounded-lg border border-forest-900/15 bg-white text-forest-900 cursor-pointer"
                         >
                           <option value="processing">Processing Order</option>
                           <option value="in_transit">In Transit / Dispatched</option>
-                          <option value="delivered">Delivered to Buyer</option>
-                        </select>
+                        </select>}
                         <span className="text-[11px] text-slate-500 font-medium">Tracking: {ord.tracking_number}</span>
                       </div>
                     </div>
                   </div>
+                  {ord.status === 'delivered' && !ord.reviewed_by_me && <TrustReviewForm orderId={ord.id} targetName={ord.buyer_name} onSubmitted={fetchDashboard} />}
                 </div>
               ))
             )}
           </div>
         </div>
       )}
+
+      {currentTab === 'offers' && <div className="rounded-3xl bg-white p-6 space-y-4"><h3 className="font-bold text-lg">Buyer price offers</h3>{offers.length===0?<p className="text-sm text-slate-500">No offers on your auctions yet.</p>:offers.map(o=><OfferRow key={o.id} offer={o} onRefresh={()=>api.get('/offers/seller').then(r=>setOffers(r.data.offers||[]))}/>)}</div>}
 
       {/* TAB 5: FARM VERIFICATION */}
       {currentTab === 'profile' && (

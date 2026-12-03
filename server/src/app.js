@@ -15,6 +15,8 @@ const wishlistRoutes = require('./routes/wishlist');
 const notificationRoutes = require('./routes/notifications');
 const statsRoutes = require('./routes/stats');
 const uploadRoutes = require('./routes/upload');
+const reviewRoutes = require('./routes/reviews');
+const offerRoutes = require('./routes/offers');
 
 const app = express();
 const configuredOrigins = (process.env.CORS_ORIGIN || '*').split(',').map((origin) => origin.trim()).filter(Boolean);
@@ -36,6 +38,8 @@ app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/offers', offerRoutes);
 
 app.get('/api/health', async (req, res, next) => {
   try {

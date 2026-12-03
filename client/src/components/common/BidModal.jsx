@@ -15,7 +15,10 @@ export default function BidModal({ listing, isOpen, onClose, onSuccess }) {
 
   const currentBid = parseFloat(listing.current_bid || listing.starting_price);
   const increment = parseFloat(listing.bid_increment || 25);
-  const minBid = listing.total_bids === 0 ? parseFloat(listing.starting_price) : Math.round((currentBid + increment) * 100) / 100;
+  const sellerFloor = parseFloat(listing.reserve_price || listing.starting_price);
+  const minBid = listing.total_bids === 0
+    ? Math.max(parseFloat(listing.starting_price), sellerFloor)
+    : Math.max(Math.round((currentBid + increment) * 100) / 100, sellerFloor);
 
   const presets = [
     { label: `+₹${increment.toLocaleString('en-IN')}`, amount: minBid },

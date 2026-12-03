@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import CountdownTimer from '../components/common/CountdownTimer';
 import BidModal from '../components/common/BidModal';
+import BargainOfferModal from '../components/common/BargainOfferModal';
 import MessageModal from '../components/common/MessageModal';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
@@ -40,6 +41,7 @@ export default function AuctionDetail() {
   const [error, setError] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
   const [bidModalOpen, setBidModalOpen] = useState(false);
+  const [offerModalOpen, setOfferModalOpen] = useState(false);
   const [messageModalOpen, setMessageModalOpen] = useState(false);
   const [relatedListings, setRelatedListings] = useState([]);
 
@@ -180,7 +182,10 @@ export default function AuctionDetail() {
   const isCompleted = listing.status === 'completed';
   const currentBid = parseFloat(listing.current_bid || listing.starting_price);
   const increment = parseFloat(listing.bid_increment || 25);
-  const minRequiredBid = listing.total_bids === 0 ? parseFloat(listing.starting_price) : Math.round((currentBid + increment) * 100) / 100;
+  const sellerFloor = parseFloat(listing.reserve_price || listing.starting_price);
+  const minRequiredBid = listing.total_bids === 0
+    ? Math.max(parseFloat(listing.starting_price), sellerFloor)
+    : Math.max(Math.round((currentBid + increment) * 100) / 100, sellerFloor);
 
   const isSellerOwner = user?.id === listing.seller_id;
   const isWinning = user && bids.length > 0 && bids[0].bidder_id === user.id;
@@ -412,11 +417,12 @@ export default function AuctionDetail() {
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-xs text-slate-500 mt-1">
                   <span className="flex items-center gap-1 font-semibold text-amber-500">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    {parseFloat(listing.seller_rating || 5.0).toFixed(1)}
+                    {listing.seller_rating == null ? 'New' : parseFloat(listing.seller_rating).toFixed(1)}
                   </span>
                   <span>•</span>
-                  <span>{listing.seller_review_count || 12} reviews</span>
+                  <span>{listing.seller_review_count || 0} completed-order reviews</span>
                 </div>
+                {Number(listing.seller_review_count) > 0 && <p className="mt-1 text-[11px] text-slate-600">Trust {Number(listing.seller_trust_rating).toFixed(1)}/5 · Honesty {Number(listing.seller_honesty_rating).toFixed(1)}/5</p>}
               </div>
             </div>
 
@@ -472,7 +478,7 @@ export default function AuctionDetail() {
                 ₹{currentBid.toLocaleString('en-IN')}
               </div>
               <p className="text-xs text-slate-500">
-                Starting Price: ₹{parseFloat(listing.starting_price).toLocaleString('en-IN')} • Min Increment: ₹{increment.toLocaleString('en-IN')}
+                Opening: ₹{parseFloat(listing.starting_price).toLocaleString('en-IN')} • Quality: {listing.quality_grade || 'Not specified'} • Minimum sale: ₹{parseFloat(listing.reserve_price || listing.starting_price).toLocaleString('en-IN')} • Min Increment: ₹{increment.toLocaleString('en-IN')}
               </p>
             </div>
 
@@ -492,6 +498,7 @@ export default function AuctionDetail() {
                     You are the seller of this item. Sellers are strictly prohibited from bidding on their own listings.
                   </div>
                 ) : (
+                  <div className="space-y-2">
                   <button
                     onClick={() => setBidModalOpen(true)}
                     className="w-full py-4 rounded-2xl text-sm font-extrabold bg-coral hover:bg-coral-hover text-white shadow-lg shadow-coral/30 hover:shadow-coral/50 transition-all flex items-center justify-center gap-2 active:scale-95"
@@ -499,6 +506,8 @@ export default function AuctionDetail() {
                     <Gavel className="w-5 h-5" />
                     Place Bid (Min ₹{minRequiredBid.toLocaleString('en-IN')})
                   </button>
+                  <button onClick={() => setOfferModalOpen(true)} className="w-full rounded-2xl border border-forest-900/20 py-3 text-sm font-bold text-forest-900 hover:bg-forest-50">Make a price offer</button>
+                  </div>
                 )
               ) : isUpcoming ? (
                 <div className="p-3 text-center text-xs font-semibold text-amber-700 bg-amber-50 rounded-xl border border-amber-200">
@@ -571,6 +580,8 @@ export default function AuctionDetail() {
           onSuccess={() => fetchListing()}
         />
       )}
+
+      {offerModalOpen && <BargainOfferModal listing={listing} onClose={() => setOfferModalOpen(false)} onSuccess={() => fetchListing()} />}
 
       {messageModalOpen && (
         <MessageModal

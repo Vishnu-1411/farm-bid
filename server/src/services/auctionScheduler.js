@@ -34,7 +34,7 @@ async function checkAuctionStatuses() {
 
     // 2. Conclude live auctions whose end time has passed
     const expiredListings = await query(
-      `SELECT id, seller_id, title, reserve_price, current_bid, total_bids
+      `SELECT id, seller_id, title, starting_price, reserve_price, current_bid, total_bids
        FROM listings
        WHERE status = 'live' AND end_time <= NOW()`,
       []
@@ -54,8 +54,11 @@ async function checkAuctionStatuses() {
         [listingId]
       );
 
-      if (highBidRes.rows.length > 0) {
-        const topBid = highBidRes.rows[0];
+      const topBid = highBidRes.rows[0] || null;
+      const sellerFloor = listing.reserve_price == null ? Number(listing.starting_price) : Number(listing.reserve_price);
+      const reserveMet = topBid && Number(topBid.amount) >= sellerFloor;
+
+      if (reserveMet) {
 
         // Mark listing as completed with winner
         await query(
@@ -87,7 +90,7 @@ async function checkAuctionStatuses() {
           [
             topBid.bidder_id,
             'Congratulations! You Won the Auction',
-            `You won the auction for "${listing.title}" with a winning bid of $${parseFloat(topBid.amount).toLocaleString()}. Proceed to your orders to coordinate delivery.`,
+            `You won the auction for "${listing.title}" with a winning bid of ₹${parseFloat(topBid.amount).toLocaleString('en-IN')}. Proceed to your orders to coordinate delivery.`,
             'auction_won',
             '/dashboard/buyer?tab=orders'
           ]
@@ -99,13 +102,13 @@ async function checkAuctionStatuses() {
           [
             listing.seller_id,
             'Auction Successfully Concluded!',
-            `Your auction for "${listing.title}" ended with a winning bid of $${parseFloat(topBid.amount).toLocaleString()} from ${topBid.bidder_name}.`,
+            `Your auction for "${listing.title}" ended with a winning bid of ₹${parseFloat(topBid.amount).toLocaleString('en-IN')} from ${topBid.bidder_name}.`,
             'auction_ended',
             '/dashboard/seller?tab=orders'
           ]
         );
 
-        console.log(`[AuctionScheduler] Auction #${listingId} concluded. Winner: ${topBid.bidder_name} ($${topBid.amount})`);
+        console.log(`[AuctionScheduler] Auction #${listingId} concluded. Winner: ${topBid.bidder_name} (₹${topBid.amount})`);
 
         if (ioInstance) {
           ioInstance.to(`auction_${listingId}`).emit('auction_concluded', {
@@ -120,30 +123,36 @@ async function checkAuctionStatuses() {
           });
         }
       } else {
-        // No bids placed
+        // No sale when the seller's declared minimum was not reached.
         await query(
-          `UPDATE listings SET status = 'completed' WHERE id = $1`,
+          `UPDATE listings SET status = 'completed', winner_id = NULL, winner_bid = NULL WHERE id = $1`,
           [listingId]
         );
 
+        const noSaleMessage = topBid
+          ? `Your auction for "${listing.title}" ended at ₹${Number(topBid.amount).toLocaleString('en-IN')}, below your minimum selling price of ₹${sellerFloor.toLocaleString('en-IN')}. No sale was created.`
+          : `Your auction for "${listing.title}" ended without bids. You can adjust the quality-based opening price and relist.`;
         await query(
           `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
           [
             listing.seller_id,
-            'Auction Ended Without Bids',
-            `Your auction for "${listing.title}" has concluded with no bids placed. You can adjust the starting price and relist at any time.`,
+            topBid ? 'Minimum Selling Price Not Reached' : 'Auction Ended Without Bids',
+            noSaleMessage,
             'auction_ended',
             '/dashboard/seller?tab=listings'
           ]
         );
 
-        console.log(`[AuctionScheduler] Auction #${listingId} ended with no bids.`);
+        console.log(topBid
+          ? `[AuctionScheduler] Auction #${listingId} ended below its minimum selling price.`
+          : `[AuctionScheduler] Auction #${listingId} ended with no bids.`);
 
         if (ioInstance) {
           ioInstance.to(`auction_${listingId}`).emit('auction_concluded', {
             listingId,
             winnerId: null,
-            finalBid: listing.current_bid
+            finalBid: topBid?.amount || listing.current_bid,
+            reserveMet: false
           });
           ioInstance.emit('auction_status_changed', {
             listingId,

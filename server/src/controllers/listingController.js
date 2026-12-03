@@ -124,6 +124,8 @@ exports.getAllListings = async (req, res) => {
         u.avatar as seller_avatar,
         u.is_verified as seller_verified,
         u.rating as seller_rating,
+        u.trust_rating as seller_trust_rating,
+        u.honesty_rating as seller_honesty_rating,
         u.review_count as seller_review_count
       FROM listings l
       LEFT JOIN categories c ON l.category_id = c.id
@@ -177,6 +179,8 @@ exports.getListingById = async (req, res) => {
         u.bio as seller_bio,
         u.is_verified as seller_verified,
         u.rating as seller_rating,
+        u.trust_rating as seller_trust_rating,
+        u.honesty_rating as seller_honesty_rating,
         u.review_count as seller_review_count,
         w.name as winner_name
       FROM listings l
@@ -237,6 +241,7 @@ exports.createListing = async (req, res) => {
       description,
       category_id,
       type,
+      quality_grade,
       location,
       latitude,
       longitude,
@@ -269,6 +274,18 @@ exports.createListing = async (req, res) => {
         error: 'Title, description, category, starting price, and auction time boundaries are required.'
       });
     }
+    const priceFloor = parseFloat(starting_price);
+    const minimumSellingPrice = reserve_price == null || reserve_price === '' ? null : parseFloat(reserve_price);
+    const qualityGrades = new Set(['Excellent', 'Very Good', 'Good', 'Grade A', 'Grade B', 'Standard']);
+    if (!Number.isFinite(priceFloor) || priceFloor <= 0) {
+      return res.status(400).json({ error: 'The quality-based opening rate must be a positive amount in INR.' });
+    }
+    if (!qualityGrades.has(quality_grade)) {
+      return res.status(400).json({ error: 'Select a valid quality grade before publishing.' });
+    }
+    if (minimumSellingPrice != null && (!Number.isFinite(minimumSellingPrice) || minimumSellingPrice < priceFloor)) {
+      return res.status(400).json({ error: 'The minimum selling price must be at least the opening rate.' });
+    }
 
     if (latitude != null && (!Number.isFinite(Number(latitude)) || Number(latitude) < -90 || Number(latitude) > 90)) {
       return res.status(400).json({ error: 'Farm latitude must be between -90 and 90 degrees.' });
@@ -298,9 +315,9 @@ exports.createListing = async (req, res) => {
       status = 'completed';
     }
 
-    const startPriceNum = parseFloat(starting_price);
+    const startPriceNum = priceFloor;
     const incrementNum = bid_increment ? parseFloat(bid_increment) : Math.max(25, Math.round(startPriceNum * 0.05));
-    const reserveNum = reserve_price ? parseFloat(reserve_price) : null;
+    const reserveNum = minimumSellingPrice;
 
     // Process images
     let imageList = [];
@@ -319,12 +336,12 @@ exports.createListing = async (req, res) => {
 
     const result = await query(
       `INSERT INTO listings (
-        seller_id, category_id, title, description, type, images, video_url, location, latitude, longitude, status,
+        seller_id, category_id, title, description, type, quality_grade, images, video_url, location, latitude, longitude, status,
         starting_price, current_bid, reserve_price, bid_increment, start_time, end_time, total_bids,
         animal_breed, animal_age, animal_gender, animal_weight, animal_health_record, animal_vaccination_status,
         produce_variety, produce_quantity, produce_unit, produce_harvest_date, produce_freshness_duration,
         is_organic_certified, organic_cert_details
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 0, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, 0, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31)
       RETURNING *`,
       [
         req.user.id,
@@ -332,6 +349,7 @@ exports.createListing = async (req, res) => {
         title.trim(),
         description.trim(),
         type || 'livestock',
+        quality_grade,
         JSON.stringify(imageList),
         video_url || null,
         location || req.user.location || 'Tamil Nadu, India',

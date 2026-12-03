@@ -63,7 +63,9 @@ exports.getSellerDashboard = async (req, res) => {
         l.images as listing_images,
         b.name as buyer_name,
         b.email as buyer_email,
-        b.phone as buyer_phone
+        b.phone as buyer_phone, b.rating as buyer_rating, b.trust_rating as buyer_trust_rating,
+        b.honesty_rating as buyer_honesty_rating, b.review_count as buyer_review_count,
+        EXISTS (SELECT 1 FROM reviews r WHERE r.order_id=o.id AND r.reviewer_id=$1) AS reviewed_by_me
        FROM orders o
        JOIN listings l ON o.listing_id = l.id
        JOIN users b ON o.buyer_id = b.id
@@ -156,7 +158,9 @@ exports.getBuyerDashboard = async (req, res) => {
         s.name as seller_name,
         s.farm_name,
         s.phone as seller_phone,
-        s.location as seller_location
+        s.location as seller_location, s.rating as seller_rating, s.trust_rating as seller_trust_rating,
+        s.honesty_rating as seller_honesty_rating, s.review_count as seller_review_count,
+        EXISTS (SELECT 1 FROM reviews r WHERE r.order_id=o.id AND r.reviewer_id=$1) AS reviewed_by_me
        FROM orders o
        JOIN listings l ON o.listing_id = l.id
        JOIN users s ON o.seller_id = s.id
@@ -216,34 +220,30 @@ exports.updateOrderStatus = async (req, res) => {
   try {
     const { orderId } = req.params;
     const { status, tracking_number } = req.body;
-
-    const result = await query(
-      `UPDATE orders
-       SET status = COALESCE($1, status),
-           tracking_number = COALESCE($2, tracking_number)
-       WHERE id = $3
-       RETURNING *`,
-      [status, tracking_number, orderId]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Order not found.' });
+    if (!['processing', 'in_transit', 'delivered'].includes(status)) {
+      return res.status(400).json({ error: 'Choose a valid order status.' });
     }
-
-    const order = result.rows[0];
-
-    // Notify buyer of tracking/status update
-    await query(
-      `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
-      [
-        order.buyer_id,
-        `Order Update: Status is now ${order.status.replace('_', ' ').toUpperCase()}`,
-        tracking_number ? `Shipment tracking updated: ${tracking_number}` : `Your order #${order.id} status changed to ${order.status}`,
-        'order_status',
-        '/dashboard/buyer?tab=orders'
-      ]
+    const current = await query('SELECT * FROM orders WHERE id=$1', [orderId]);
+    const orderBefore = current.rows[0];
+    if (!orderBefore) return res.status(404).json({ error: 'Order not found.' });
+    const isAdmin = req.user.role === 'admin';
+    const isSeller = Number(orderBefore.seller_id) === Number(req.user.id);
+    const isBuyer = Number(orderBefore.buyer_id) === Number(req.user.id);
+    if (!isAdmin && !isSeller && !isBuyer) return res.status(403).json({ error: 'You are not a participant in this order.' });
+    if (!isAdmin && ((status === 'delivered' && !isBuyer) || (status !== 'delivered' && !isSeller))) {
+      return res.status(403).json({ error: 'Sellers update dispatch status; buyers confirm delivery.' });
+    }
+    if (!isAdmin && status === 'processing' && orderBefore.status !== 'processing') return res.status(400).json({ error: 'Order status cannot be moved backwards.' });
+    if (!isAdmin && status === 'in_transit' && !['processing', 'in_transit'].includes(orderBefore.status)) return res.status(400).json({ error: 'Only processing orders can be dispatched.' });
+    if (!isAdmin && status === 'delivered' && !['in_transit', 'delivered'].includes(orderBefore.status)) return res.status(400).json({ error: 'Confirm delivery after the order is in transit.' });
+    const result = await query(
+      `UPDATE orders SET status=$1, tracking_number=COALESCE($2, tracking_number) WHERE id=$3 RETURNING *`,
+      [status, tracking_number || null, orderId]
     );
-
+    const order = result.rows[0];
+    const recipientId = isBuyer ? order.seller_id : order.buyer_id;
+    await query(`INSERT INTO notifications (user_id,title,message,type,link) VALUES ($1,$2,$3,$4,$5)`,
+      [recipientId, `Order ${status.replace('_',' ')}`, `Order #${order.id} status changed to ${status.replace('_',' ')}${tracking_number ? `; tracking: ${tracking_number}` : ''}.`, 'order_status', isBuyer ? '/dashboard/seller?tab=orders' : '/dashboard/buyer?tab=orders']);
     res.json({ message: 'Order status updated successfully.', order });
   } catch (err) {
     console.error('updateOrderStatus error:', err);
