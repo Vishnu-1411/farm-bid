@@ -171,6 +171,15 @@ exports.updateProfile = async (req, res) => {
       [name, phone, location, farm_name, farm_latitude, farm_longitude, bio, avatar, req.user.id]
     );
 
+    if (result.rows[0]?.role === 'seller' && farm_latitude != null && farm_longitude != null) {
+      await query(
+        `UPDATE listings
+         SET latitude = $1, longitude = $2
+         WHERE seller_id = $3 AND latitude IS NULL AND longitude IS NULL`,
+        [Number(farm_latitude), Number(farm_longitude), req.user.id]
+      );
+    }
+
     res.json({
       message: 'Profile updated successfully.',
       user: result.rows[0]
