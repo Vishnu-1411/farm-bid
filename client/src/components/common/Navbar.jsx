@@ -356,11 +356,11 @@ export default function Navbar() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="fixed right-3 top-[4.5rem] w-[min(14rem,calc(100vw-1.5rem))] sm:absolute sm:right-0 sm:top-auto sm:mt-2 bg-white rounded-2xl shadow-modal border border-forest-900/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="fixed right-3 top-[4.5rem] w-[min(18rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain sm:absolute sm:right-0 sm:top-auto sm:mt-2 sm:max-h-[calc(100dvh-2rem)] bg-white rounded-2xl shadow-modal border border-forest-900/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                       <div className="px-4 py-2 border-b border-gray-100">
-                        <p className="text-sm font-bold text-forest-900 truncate">{user.name}</p>
-                        <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                        <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-forest-100 text-forest-800">
+                        <p className="text-sm font-bold text-forest-900 whitespace-normal break-words">{user.name}</p>
+                        <p className="text-xs text-gray-500 whitespace-normal break-all">{user.email}</p>
+                        <span className="inline-block max-w-full mt-1 text-[10px] uppercase font-bold tracking-wider whitespace-normal break-words px-2 py-0.5 rounded-full bg-forest-100 text-forest-800">
                           {user.role} {user.is_verified && '• Verified'}
                         </span>
                       </div>
@@ -371,7 +371,7 @@ export default function Navbar() {
                             <Link
                               to="/dashboard/seller"
                               onClick={() => setUserDropdownOpen(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                              className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                             >
                               <LayoutDashboard className="w-4 h-4 text-forest-700" />
                               Seller Dashboard
@@ -379,21 +379,21 @@ export default function Navbar() {
                             <Link
                               to="/dashboard/seller?tab=create"
                               onClick={() => setUserDropdownOpen(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                              className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                             >
                               <PlusCircle className="w-4 h-4 text-fresh" />
                               Create New Auction
                             </Link>
                           </>
                         ) : isDeliveryPartner ? (
-                          <Link to="/dashboard/delivery" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900">
+                          <Link to="/dashboard/delivery" onClick={() => setUserDropdownOpen(false)} className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0">
                             <LayoutDashboard className="w-4 h-4 text-coral" /> Delivery Partner Dashboard
                           </Link>
                         ) : isAdmin ? (
                           <Link
                             to="/admin"
                             onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                            className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                           >
                             <Gavel className="w-4 h-4 text-coral" />
                             Admin Console
@@ -403,7 +403,7 @@ export default function Navbar() {
                             <Link
                               to="/dashboard/buyer"
                               onClick={() => setUserDropdownOpen(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                              className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                             >
                               <LayoutDashboard className="w-4 h-4 text-forest-700" />
                               Buyer Dashboard
@@ -411,7 +411,7 @@ export default function Navbar() {
                             <Link
                               to="/dashboard/buyer?tab=orders"
                               onClick={() => setUserDropdownOpen(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                              className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                             >
                               <ShoppingBag className="w-4 h-4 text-forest-700" />
                               Won Auctions & Orders
@@ -422,7 +422,7 @@ export default function Navbar() {
                         <Link
                           to="/messages"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                          className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                         >
                           <Sparkles className="w-4 h-4 text-amber-500" />
                           Direct Messages
@@ -430,7 +430,7 @@ export default function Navbar() {
                         <Link
                           to="/settings"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900"
+                          className="flex min-w-0 items-start gap-2.5 whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900 [&_svg]:shrink-0"
                         >
                           <SettingsIcon className="w-4 h-4 text-forest-700" />
                           Settings
@@ -444,7 +444,7 @@ export default function Navbar() {
                             setUserDropdownOpen(false);
                             navigate('/');
                           }}
-                          className="flex items-center gap-2.5 w-full text-left px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                          className="flex min-w-0 items-start gap-2.5 w-full text-left whitespace-normal break-words leading-snug px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors [&_svg]:shrink-0"
                         >
                           <LogOut className="w-4 h-4" />
                           Sign Out
