@@ -68,8 +68,25 @@ async function seedData() {
   // 2. Users (Tamil Nadu & Indian Farmers, Buyers, and Admin)
   const sellerPassHash = await bcrypt.hash('seller123', 10);
   const buyerPassHash = await bcrypt.hash('buyer123', 10);
+  const driverPassHash = await bcrypt.hash('driver123', 10);
 
   const users = [
+    {
+      name: 'FarmBid Demo Delivery Partner',
+      email: 'driver@farmbid.com',
+      password: driverPassHash,
+      role: 'delivery_partner',
+      phone: '+91 90000 00003',
+      location: 'Annur, Coimbatore, Tamil Nadu',
+      farm_name: null,
+      bio: 'Demo delivery partner account for testing assignment and tracking. Not a real driver.',
+      avatar: null,
+      is_verified: true,
+      rating: 5.0,
+      review_count: 0,
+      vehicle_type: 'Demo mini truck',
+      vehicle_registration: 'DEMO TN 00 XX 0000'
+    },
     {
       name: 'FarmBid Demo Buyer',
       email: 'admin@farmbid.com',
@@ -192,11 +209,11 @@ async function seedData() {
   const userIds = {};
   for (const u of users) {
     const res = await query(
-      `INSERT INTO users (name, email, password, role, phone, location, farm_name, bio, avatar, is_verified, verification_doc, rating, review_count)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      `INSERT INTO users (name, email, password, role, phone, location, farm_name, bio, avatar, is_verified, verification_doc, rating, review_count, vehicle_type, vehicle_registration)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
        ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, avatar = EXCLUDED.avatar
        RETURNING id, email`,
-      [u.name, u.email, u.password, u.role, u.phone, u.location, u.farm_name, u.bio, u.avatar, u.is_verified, u.verification_doc, u.rating, u.review_count]
+      [u.name, u.email, u.password, u.role, u.phone, u.location, u.farm_name, u.bio, u.avatar, u.is_verified, u.verification_doc || null, u.rating, u.review_count, u.vehicle_type || null, u.vehicle_registration || null]
     );
     userIds[u.email] = res.rows[0].id;
   }

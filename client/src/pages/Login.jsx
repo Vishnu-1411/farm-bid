@@ -48,6 +48,8 @@ export default function Login() {
         navigate('/admin');
       } else if (user.role === 'seller') {
         navigate('/dashboard/seller');
+      } else if (user.role === 'delivery_partner') {
+        navigate('/dashboard/delivery');
       } else {
         navigate('/dashboard/buyer');
       }
@@ -181,7 +183,7 @@ export default function Login() {
             <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold block text-center">
               Quick 1-Click Demo Logins
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => handleDemoSignIn('buyer')}
@@ -195,6 +197,14 @@ export default function Login() {
                 className="p-2 rounded-xl border border-forest-900/10 bg-forest-50/50 hover:bg-forest-100 text-fresh-dark text-[11px] font-bold text-center transition-colors"
               >
                 Farmer Demo
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => handleDemoSignIn('delivery_partner')}
+                className="p-2 rounded-xl border border-coral/20 bg-coral/5 hover:bg-coral/10 text-coral text-[11px] font-bold text-center transition-colors disabled:opacity-50"
+              >
+                Driver Demo
               </button>
             </div>
           </div>

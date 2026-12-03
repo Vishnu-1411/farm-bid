@@ -64,6 +64,9 @@ export const AuthProvider = ({ children }) => {
     if (role === 'seller') {
       email = 'john@greenpastures.com';
       password = 'seller123';
+    } else if (role === 'delivery_partner') {
+      email = 'driver@farmbid.com';
+      password = 'driver123';
     }
 
     return await login(email, password, role);
