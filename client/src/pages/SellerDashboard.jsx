@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -50,7 +50,10 @@ export default function SellerDashboard() {
   const [newLocation, setNewLocation] = useState(user?.location || 'Tamil Nadu, India');
   const [farmLatitude, setFarmLatitude] = useState(user?.farm_latitude ?? '');
   const [farmLongitude, setFarmLongitude] = useState(user?.farm_longitude ?? '');
-  const [newImageUrl, setNewImageUrl] = useState('');
+  const [selectedImages, setSelectedImages] = useState([]);
+  const imageInputRef = useRef(null);
+  const imagePreviews = useMemo(() => selectedImages.map((file) => ({ file, url: URL.createObjectURL(file) })), [selectedImages]);
+  useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
   // Livestock fields
   const [animalBreed, setAnimalBreed] = useState('');
   const [animalAge, setAnimalAge] = useState('');
@@ -107,6 +110,10 @@ export default function SellerDashboard() {
 
   const handleCreateListing = async (e) => {
     e.preventDefault();
+    if (selectedImages.length === 0) {
+      setFormErr('Attach at least one clear product or livestock photo before publishing.');
+      return;
+    }
     if (farmLatitude === '' || farmLongitude === '') {
       setFormErr('Mark your exact farm pickup point on the map before publishing.');
       return;
@@ -114,6 +121,9 @@ export default function SellerDashboard() {
     setCreating(true);
     setFormMsg(null);
     setFormErr(null);
+
+    const imageForm = new FormData();
+    selectedImages.forEach((image) => imageForm.append('files', image));
 
     const now = new Date();
     const startTime = now.toISOString();
@@ -133,12 +143,7 @@ export default function SellerDashboard() {
       bid_increment: parseFloat(newIncrement),
       start_time: startTime,
       end_time: endTime,
-      images: [
-        newImageUrl ||
-        (newType === 'livestock'
-          ? 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=1200&q=80'
-          : 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=1200&q=80')
-      ],
+      images: [],
       // Livestock attributes
       animal_breed: newType === 'livestock' ? animalBreed : null,
       animal_age: newType === 'livestock' ? animalAge : null,
@@ -157,6 +162,14 @@ export default function SellerDashboard() {
     };
 
     try {
+      const uploadResponse = await api.post('/upload', imageForm, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      const apiOrigin = /^https?:\/\//i.test(api.defaults.baseURL || '')
+        ? new URL(api.defaults.baseURL).origin
+        : window.location.origin;
+      payload.images = (uploadResponse.data.urls || []).map((url) => new URL(url, apiOrigin).toString());
+      if (payload.images.length === 0) throw new Error('Image upload did not return any files. Please try again.');
       await api.put('/auth/profile', {
         location: newLocation,
         farm_latitude: Number(farmLatitude),
@@ -168,7 +181,8 @@ export default function SellerDashboard() {
       setNewTitle('');
       setNewDesc('');
       setNewStartPrice('');
-      setNewImageUrl('');
+      setSelectedImages([]);
+      if (imageInputRef.current) imageInputRef.current.value = '';
       fetchDashboard();
       refreshUser();
       setTimeout(() => {
@@ -176,7 +190,7 @@ export default function SellerDashboard() {
         setFormMsg(null);
       }, 1500);
     } catch (err) {
-      setFormErr(err.response?.data?.error || 'Failed to publish listing.');
+      setFormErr(err.response?.data?.error || err.message || 'Failed to publish listing.');
     } finally {
       setCreating(false);
     }
@@ -782,26 +796,56 @@ export default function SellerDashboard() {
               }}
             />
 
-            {/* Image URL / Upload */}
-            <div>
-              <label className="text-xs font-bold text-forest-900 block mb-1">
-                High-Resolution Image URL (or leave blank for premium placeholder)
-              </label>
-              <div className="relative">
-                <input
-                  type="url"
-                  placeholder="https://images.unsplash.com/photo-..."
-                  value={newImageUrl}
-                  onChange={(e) => setNewImageUrl(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs"
-                />
-                <Image className="w-4 h-4 text-forest-700 absolute left-3 top-2.5" />
+            {/* Product image attachments */}
+            <section className="rounded-2xl border border-forest-900/10 bg-white p-4 space-y-3">
+              <div>
+                <label htmlFor="listing-image-files" className="text-xs font-bold text-forest-900 block">Product photos <span className="text-coral">*</span></label>
+                <p className="text-[11px] text-slate-500 mt-1">Attach up to 8 clear JPG, PNG, or WEBP photos. Maximum 10 MB per image.</p>
               </div>
-            </div>
+              <input
+                ref={imageInputRef}
+                id="listing-image-files"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                required={selectedImages.length === 0}
+                onChange={(e) => {
+                  const incoming = Array.from(e.target.files || []);
+                  e.target.value = '';
+                  const invalid = incoming.find((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024);
+                  if (invalid) {
+                    setFormErr(`${invalid.name} is not a supported image or exceeds 10 MB.`);
+                    return;
+                  }
+                  setFormErr(null);
+                  const combined = [...selectedImages, ...incoming];
+                  if (combined.length > 8) setFormMsg('FarmBid accepts up to 8 photos per listing. Extra files were not added.');
+                  else setFormMsg(null);
+                  setSelectedImages(combined.slice(0, 8));
+                }}
+                className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-forest-900 file:px-4 file:py-2.5 file:text-xs file:font-bold file:text-white hover:file:bg-forest-800"
+              />
+              {selectedImages.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {imagePreviews.map(({ file, url }, index) => (
+                    <div key={`${file.name}-${file.lastModified}-${index}`} className="relative overflow-hidden rounded-xl border border-forest-900/10 bg-forest-50">
+                      <img src={url} alt={file.name} className="w-full h-28 object-cover" />
+                      <p className="px-2 py-1.5 text-[10px] text-slate-600 truncate">{file.name}</p>
+                      <button type="button" onClick={() => setSelectedImages((current) => current.filter((_, i) => i !== index))} aria-label={`Remove ${file.name}`} className="absolute top-1.5 right-1.5 rounded-full bg-white/95 p-1.5 text-red-600 shadow hover:bg-red-50">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-xl border border-dashed border-forest-900/20 bg-forest-50/50 px-3 py-4 text-xs text-slate-500"><Image className="w-4 h-4 text-forest-700" />Choose photos to preview them here.</div>
+              )}
+              <p className="text-[10px] text-slate-500">Use your own photos of the exact product or animals being listed. Uploaded images will appear on the auction.</p>
+            </section>
 
             <SaleReadinessChecklist listing={{
               type: newType, description: newDesc, quality_grade: qualityGrade,
-              images: newImageUrl ? [newImageUrl] : [], latitude: farmLatitude, longitude: farmLongitude,
+              images: selectedImages.length ? ['/selected-product-photo'] : [], latitude: farmLatitude, longitude: farmLongitude,
               animal_breed: animalBreed, animal_age: animalAge, animal_vaccination_status: animalVaccine,
               animal_health_record: animalHealth, produce_variety: produceVariety, produce_quantity: produceQty,
               produce_harvest_date: produceHarvest, produce_freshness_duration: produceFreshness,
