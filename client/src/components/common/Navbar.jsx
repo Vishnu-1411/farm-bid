@@ -136,7 +136,7 @@ export default function Navbar() {
             />
             <div className="flex flex-col">
               <span className="text-xl font-display font-extrabold tracking-tight text-forest-900">
-                Farm<span className="text-coral">Bid</span>
+                Farm<span className="text-[#C66B36]">Bid</span>
                 <span className="ml-1 text-[10px] font-bold text-fresh bg-fresh-muted/50 px-1.5 py-0.5 rounded">TN</span>
               </span>
               <span className="text-[10px] uppercase tracking-wider text-forest-600 font-semibold -mt-1 hidden 2xl:block">
