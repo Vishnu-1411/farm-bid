@@ -27,6 +27,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../services/api';
 import FarmLocationMap from '../components/common/FarmLocationMap';
+import SaleReadinessChecklist from '../components/common/SaleReadinessChecklist';
 
 export default function AuctionDetail() {
   const { id } = useParams();
@@ -395,6 +396,8 @@ export default function AuctionDetail() {
               </div>
             )}
           </div>
+
+          <SaleReadinessChecklist listing={listing} />
 
           {/* Verified Seller Profile Card */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-forest-900/10 shadow-premium flex flex-col sm:flex-row items-center justify-between gap-6">

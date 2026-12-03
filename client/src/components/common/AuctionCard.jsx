@@ -4,6 +4,7 @@ import { MapPin, ShieldCheck, Heart, Users, ArrowUpRight, Flame } from 'lucide-r
 import CountdownTimer from './CountdownTimer';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
+import { getSaleReadiness } from '../../utils/saleReadiness';
 
 export default function AuctionCard({ listing, onQuickBid }) {
   const { isAuthenticated } = useAuth();
@@ -23,6 +24,7 @@ export default function AuctionCard({ listing, onQuickBid }) {
   const isLive = listing.status === 'live';
   const isUpcoming = listing.status === 'upcoming';
   const isCompleted = listing.status === 'completed';
+  const readiness = getSaleReadiness(listing);
 
   const handleToggleWishlist = async (e) => {
     e.preventDefault();
@@ -140,6 +142,9 @@ export default function AuctionCard({ listing, onQuickBid }) {
             {listing.type === 'livestock'
               ? `${listing.animal_breed || 'Heritage breed'} • ${listing.animal_age || 'Prime age'} • ${listing.animal_gender || ''}`
               : `${listing.produce_variety || 'Farm Harvest'} • ${listing.produce_quantity || ''} ${listing.produce_unit || 'Lot'} ${listing.is_organic_certified ? '• Organic' : ''}`}
+          </p>
+          <p className="text-[10px] text-slate-500 mt-2">
+            Listing details provided: <span className="font-semibold text-forest-800">{readiness.completed}/{readiness.total}</span>
           </p>
         </div>
 

@@ -23,6 +23,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import FarmLocationMap from '../components/common/FarmLocationMap';
 import TrustReviewForm from '../components/common/TrustReviewForm';
+import SaleReadinessChecklist from '../components/common/SaleReadinessChecklist';
 
 function OfferRow({offer,onRefresh}) { const [counter,setCounter]=useState(offer.counter_amount||''),[error,setError]=useState(''); const act=async action=>{try{await api.post(`/offers/${offer.id}/respond`,{action,counter_amount:counter});onRefresh();}catch(e){setError(e.response?.data?.error||'Could not update offer.');}}; return <div className="rounded-xl border p-4 space-y-2"><div className="flex justify-between gap-2"><div><b>{offer.buyer_name}</b><p className="text-xs">{offer.listing_title} · {offer.status}</p><p className="text-[11px] text-slate-500">Buyer trust {offer.buyer_trust_rating == null ? 'New' : Number(offer.buyer_trust_rating).toFixed(1)+'/5'} · Honesty {offer.buyer_honesty_rating == null ? 'New' : Number(offer.buyer_honesty_rating).toFixed(1)+'/5'}</p></div><b>INR {Number(offer.status==='countered'?offer.counter_amount:offer.offer_amount).toLocaleString('en-IN')}</b></div>{offer.buyer_note&&<p className="text-xs text-slate-600">{offer.buyer_note}</p>}{['pending','countered'].includes(offer.status)&&<div className="flex flex-wrap gap-2"><button onClick={()=>act('accept')} className="rounded-lg bg-forest-900 px-3 py-2 text-xs text-white">Accept as public bid</button><input type="number" value={counter} onChange={e=>setCounter(e.target.value)} placeholder="Counter amount INR" className="rounded border px-2 text-xs"/><button onClick={()=>act('counter')} className="rounded-lg border px-3 py-2 text-xs">Counter</button><button onClick={()=>act('reject')} className="rounded-lg border px-3 py-2 text-xs">Decline</button></div>}{error&&<p className="text-xs text-red-600">{error}</p>}</div>; }
 
@@ -61,8 +62,8 @@ export default function SellerDashboard() {
   const [produceVariety, setProduceVariety] = useState('');
   const [produceQty, setProduceQty] = useState('');
   const [produceUnit, setProduceUnit] = useState('kg');
-  const [produceHarvest, setProduceHarvest] = useState('This Week');
-  const [produceFreshness, setProduceFreshness] = useState('30 Days in Cold Storage');
+  const [produceHarvest, setProduceHarvest] = useState('');
+  const [produceFreshness, setProduceFreshness] = useState('');
   const [isOrganic, setIsOrganic] = useState(false);
   const [organicCert, setOrganicCert] = useState('');
 
@@ -614,6 +615,10 @@ export default function SellerDashboard() {
                       className="w-full p-2 bg-white border border-forest-900/15 rounded-xl text-xs"
                     />
                   </div>
+                  <div className="sm:col-span-3">
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">Health record or health disclosure</label>
+                    <textarea rows={2} placeholder="Describe current health and any available veterinary record" value={animalHealth} onChange={(e) => setAnimalHealth(e.target.value)} className="w-full p-2 bg-white border border-forest-900/15 rounded-xl text-xs resize-y" />
+                  </div>
                   <div>
                     <label className="text-[11px] font-semibold text-slate-700 block mb-1">Gender</label>
                     <select
@@ -686,6 +691,14 @@ export default function SellerDashboard() {
                       <option value="Crates">Crates</option>
                       <option value="Boxes">Boxes</option>
                     </select>
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">Harvest date</label>
+                    <input type="text" placeholder="e.g. Harvested 3 Dec 2026" value={produceHarvest} onChange={(e) => setProduceHarvest(e.target.value)} className="w-full p-2 bg-white border border-forest-900/15 rounded-xl text-xs" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">Handling or shelf-life details</label>
+                    <input type="text" placeholder="e.g. Kept shaded; best used within 5 days" value={produceFreshness} onChange={(e) => setProduceFreshness(e.target.value)} className="w-full p-2 bg-white border border-forest-900/15 rounded-xl text-xs" />
                   </div>
                   <div className="sm:col-span-3 flex items-center gap-2 pt-1">
                     <input
@@ -785,6 +798,14 @@ export default function SellerDashboard() {
                 <Image className="w-4 h-4 text-forest-700 absolute left-3 top-2.5" />
               </div>
             </div>
+
+            <SaleReadinessChecklist listing={{
+              type: newType, description: newDesc, quality_grade: qualityGrade,
+              images: newImageUrl ? [newImageUrl] : [], latitude: farmLatitude, longitude: farmLongitude,
+              animal_breed: animalBreed, animal_age: animalAge, animal_vaccination_status: animalVaccine,
+              animal_health_record: animalHealth, produce_variety: produceVariety, produce_quantity: produceQty,
+              produce_harvest_date: produceHarvest, produce_freshness_duration: produceFreshness,
+            }} compact />
 
             <button
               type="submit"
