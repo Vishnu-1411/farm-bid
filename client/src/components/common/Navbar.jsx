@@ -140,7 +140,7 @@ export default function Navbar() {
           : 'bg-white/80 backdrop-blur-sm border-b border-forest-900/5 py-3.5'
       }`}
     >
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 2xl:px-8">
+      <div className="w-full min-w-0 max-w-screen-2xl mx-auto px-4 sm:px-6 2xl:px-8">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 xl:gap-3 2xl:gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
@@ -356,7 +356,7 @@ export default function Navbar() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-modal border border-forest-900/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="absolute right-0 mt-2 w-[min(14rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-modal border border-forest-900/10 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                       <div className="px-4 py-2 border-b border-gray-100">
                         <p className="text-sm font-bold text-forest-900 truncate">{user.name}</p>
                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
@@ -493,7 +493,7 @@ export default function Navbar() {
 
         {/* Mobile Slide-down Menu */}
         {mobileMenuOpen && (
-          <div className="2xl:hidden mt-3 pt-3 border-t border-gray-100 pb-4 space-y-2 animate-in fade-in slide-in-from-top duration-200">
+          <div className="2xl:hidden w-full min-w-0 mt-3 pt-3 border-t border-gray-100 pb-4 space-y-2 animate-in fade-in slide-in-from-top duration-200">
             {/* Mobile Search */}
             <form onSubmit={handleSearchSubmit} className="relative pb-2">
               <input
