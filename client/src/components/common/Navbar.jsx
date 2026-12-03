@@ -15,6 +15,7 @@ import {
   Clock,
   Sparkles,
   ShoppingBag,
+  Truck,
   Settings as SettingsIcon
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -23,7 +24,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSocket } from '../../context/SocketContext';
 
 export default function Navbar() {
-  const { user, isAuthenticated, isSeller, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, isSeller, isAdmin, isDeliveryPartner, logout } = useAuth();
   const { language, setLanguage } = useLanguage();
   const { socket } = useSocket();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -39,6 +40,7 @@ export default function Navbar() {
   const location = useLocation();
   const dropdownRef = useRef(null);
   const notifRef = useRef(null);
+  const dashboardPath = isAdmin ? '/admin' : isSeller ? '/dashboard/seller' : isDeliveryPartner ? '/dashboard/delivery' : '/dashboard/buyer';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -295,7 +297,7 @@ export default function Navbar() {
 
                       <div className="px-4 pt-2 border-t border-gray-100 text-center">
                         <Link
-                          to={isSeller ? '/dashboard/seller' : '/dashboard/buyer'}
+                          to={dashboardPath}
                           onClick={() => setNotifDropdownOpen(false)}
                           className="text-xs text-forest-800 font-semibold hover:text-fresh"
                         >
@@ -314,6 +316,10 @@ export default function Navbar() {
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     Seller Hub
+                  </Link>
+                ) : isDeliveryPartner ? (
+                  <Link to="/dashboard/delivery" className="hidden sm:inline-flex max-w-36 truncate items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-coral text-white hover:bg-coral-hover shadow-sm transition-all">
+                    <LayoutDashboard className="w-3.5 h-3.5" /> Driver Hub
                   </Link>
                 ) : isAdmin ? (
                   <Link
@@ -379,6 +385,10 @@ export default function Navbar() {
                               Create New Auction
                             </Link>
                           </>
+                        ) : isDeliveryPartner ? (
+                          <Link to="/dashboard/delivery" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-900">
+                            <LayoutDashboard className="w-4 h-4 text-coral" /> Delivery Partner Dashboard
+                          </Link>
                         ) : isAdmin ? (
                           <Link
                             to="/admin"
@@ -464,6 +474,9 @@ export default function Navbar() {
                   className="px-4 py-1.5 rounded-full text-xs font-bold bg-forest-900 text-white hover:bg-forest-800 shadow-sm transition-all"
                 >
                   Register
+                </Link>
+                <Link to="/register?role=delivery_partner" className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-coral/40 text-coral hover:bg-coral/5">
+                  <Truck className="w-3.5 h-3.5" /> Drive with FarmBid
                 </Link>
               </div>
             )}

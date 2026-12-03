@@ -7,7 +7,7 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const defaultRole = searchParams.get('role') || 'buyer';
 
-  const [activeTab, setActiveTab] = useState(defaultRole === 'seller' ? 'seller' : 'buyer');
+  const [activeTab, setActiveTab] = useState(['seller', 'delivery_partner'].includes(defaultRole) ? defaultRole : 'buyer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
@@ -27,6 +27,8 @@ export default function Login() {
         navigate('/admin');
       } else if (user.role === 'seller') {
         navigate('/dashboard/seller');
+      } else if (user.role === 'delivery_partner') {
+        navigate('/dashboard/delivery');
       } else {
         navigate('/dashboard/buyer');
       }
@@ -74,7 +76,7 @@ export default function Login() {
         </div>
 
         {/* Portal Switcher Tabs */}
-        <div className="grid grid-cols-2 p-1.5 bg-gray-100 border-b border-gray-200 text-xs font-bold">
+        <div className="grid grid-cols-3 p-1.5 bg-gray-100 border-b border-gray-200 text-[10px] sm:text-xs font-bold gap-1">
           <button
             onClick={() => {
               setActiveTab('buyer');
@@ -101,6 +103,12 @@ export default function Login() {
           >
             Seller Portal
           </button>
+          <button
+            onClick={() => { setActiveTab('delivery_partner'); setError(null); }}
+            className={`py-2.5 px-1 rounded-xl transition-all ${activeTab === 'delivery_partner' ? 'bg-coral text-white shadow-sm' : 'text-slate-500 hover:text-forest-900'}`}
+          >
+            Driver Portal
+          </button>
         </div>
 
         {/* Form Body */}
@@ -121,7 +129,7 @@ export default function Login() {
                 <input
                   type="email"
                   required
-                  placeholder={activeTab === 'seller' ? 'farmer@greenpastures.com' : 'buyer@farmbid.com'}
+                  placeholder={activeTab === 'seller' ? 'farmer@greenpastures.com' : activeTab === 'delivery_partner' ? 'driver@example.com' : 'buyer@farmbid.com'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-9 pr-4 py-2.5 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs text-forest-900 focus:outline-none focus:ring-2 focus:ring-fresh"
@@ -161,7 +169,7 @@ export default function Login() {
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>Sign In to {activeTab === 'seller' ? 'Seller Portal' : 'Buyer Account'}</span>
+                  <span>Sign In to {activeTab === 'seller' ? 'Seller Portal' : activeTab === 'delivery_partner' ? 'Driver Portal' : 'Buyer Account'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

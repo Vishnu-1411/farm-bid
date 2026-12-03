@@ -15,6 +15,7 @@ import Messages from './pages/Messages';
 import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
 import Settings from './pages/Settings';
+import DeliveryDashboard from './pages/DeliveryDashboard';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider, useSocket } from './context/SocketContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -85,6 +86,7 @@ function MainLayout() {
             <Route path="/register" element={<Register />} />
             <Route path="/dashboard/seller" element={<SellerDashboard />} />
             <Route path="/dashboard/buyer" element={<BuyerDashboard />} />
+            <Route path="/dashboard/delivery" element={<DeliveryDashboard />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/how-it-works" element={<HowItWorks />} />

@@ -88,6 +88,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!user,
         isSeller: user?.role === 'seller' || user?.role === 'admin',
         isBuyer: user?.role === 'buyer' || user?.role === 'admin',
+        isDeliveryPartner: user?.role === 'delivery_partner',
         isAdmin: user?.role === 'admin',
         loading,
         login,

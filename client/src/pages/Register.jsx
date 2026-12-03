@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Gavel, ShieldCheck, Lock, Mail, User, MapPin, Building, ArrowRight, AlertCircle } from 'lucide-react';
+import { Gavel, ShieldCheck, Lock, Mail, User, MapPin, Building, ArrowRight, AlertCircle, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
-  const initialRole = searchParams.get('role') === 'seller' ? 'seller' : 'buyer';
+  const requestedRole = searchParams.get('role');
+  const initialRole = ['seller', 'delivery_partner'].includes(requestedRole) ? requestedRole : 'buyer';
 
   const [role, setRole] = useState(initialRole);
   const [name, setName] = useState('');
@@ -15,6 +16,8 @@ export default function Register() {
   const [location, setLocation] = useState('');
   const [farmName, setFarmName] = useState('');
   const [bio, setBio] = useState('');
+  const [vehicleType, setVehicleType] = useState('');
+  const [vehicleRegistration, setVehicleRegistration] = useState('');
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -35,11 +38,15 @@ export default function Register() {
         phone,
         location,
         farm_name: role === 'seller' ? farmName : null,
+        vehicle_type: role === 'delivery_partner' ? vehicleType : null,
+        vehicle_registration: role === 'delivery_partner' ? vehicleRegistration : null,
         bio
       });
 
       if (newUser.role === 'seller') {
         navigate('/dashboard/seller');
+      } else if (newUser.role === 'delivery_partner') {
+        navigate('/dashboard/delivery');
       } else {
         navigate('/dashboard/buyer');
       }
@@ -68,11 +75,11 @@ export default function Register() {
         </div>
 
         {/* Role Toggle Switch */}
-        <div className="grid grid-cols-2 gap-1 p-1.5 bg-gray-100 border-b border-gray-200 text-xs font-bold">
+        <div className="grid grid-cols-3 gap-1 p-1.5 bg-gray-100 border-b border-gray-200 text-[10px] sm:text-xs font-bold">
           <button
             type="button"
             onClick={() => setRole('buyer')}
-            className={`min-w-0 px-2 py-2.5 leading-snug break-words rounded-xl transition-all ${
+            className={`min-w-0 px-1.5 py-2.5 leading-snug break-words rounded-xl transition-all ${
               role === 'buyer'
                 ? 'bg-white text-forest-900 shadow-sm'
                 : 'text-slate-500 hover:text-forest-900'
@@ -83,13 +90,22 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setRole('seller')}
-            className={`min-w-0 px-2 py-2.5 leading-snug break-words rounded-xl transition-all ${
+            className={`min-w-0 px-1.5 py-2.5 leading-snug break-words rounded-xl transition-all ${
               role === 'seller'
                 ? 'bg-fresh text-white shadow-sm'
                 : 'text-slate-500 hover:text-forest-900'
             }`}
           >
             I am a Farmer / Producer (Seller)
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole('delivery_partner')}
+            className={`min-w-0 px-1.5 py-2.5 leading-snug break-words rounded-xl transition-all ${
+              role === 'delivery_partner' ? 'bg-coral text-white shadow-sm' : 'text-slate-500 hover:text-forest-900'
+            }`}
+          >
+            Delivery Partner / Driver
           </button>
         </div>
 
@@ -135,6 +151,22 @@ export default function Register() {
                     className="w-full pl-9 pr-4 py-2.5 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs text-forest-900 focus:outline-none focus:ring-2 focus:ring-fresh"
                   />
                   <Building className="w-4 h-4 text-forest-700 absolute left-3 top-3" />
+                </div>
+              </div>
+            )}
+
+            {role === 'delivery_partner' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-forest-900 block mb-1">Vehicle type</label>
+                  <select required value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className="w-full px-3 py-2.5 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs text-forest-900">
+                    <option value="">Select vehicle</option>
+                    <option>Two-wheeler</option><option>Auto</option><option>Mini truck</option><option>Truck</option><option>Livestock carrier</option><option>Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-forest-900 block mb-1">Vehicle registration number</label>
+                  <div className="relative"><input required type="text" maxLength={40} placeholder="Vehicle number" value={vehicleRegistration} onChange={(e) => setVehicleRegistration(e.target.value)} className="w-full pl-9 pr-3 py-2.5 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs text-forest-900" /><Truck className="w-4 h-4 text-forest-700 absolute left-3 top-3" /></div>
                 </div>
               </div>
             )}
@@ -200,9 +232,10 @@ export default function Register() {
                 </label>
                 <input
                   type="tel"
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="+91 98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  required={role === 'delivery_partner'}
                   className="w-full px-4 py-2.5 bg-forest-50/50 border border-forest-900/15 rounded-xl text-xs text-forest-900 focus:outline-none focus:ring-2 focus:ring-fresh"
                 />
               </div>
@@ -234,7 +267,7 @@ export default function Register() {
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>Complete {role === 'seller' ? 'Producer' : 'Buyer'} Registration</span>
+                  <span>Complete {role === 'seller' ? 'Producer' : role === 'delivery_partner' ? 'Delivery Partner' : 'Buyer'} Registration</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

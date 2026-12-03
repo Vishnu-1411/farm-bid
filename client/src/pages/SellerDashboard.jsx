@@ -901,7 +901,8 @@ export default function SellerDashboard() {
                     <div>
                       <span className="text-slate-400 font-semibold block">Buyer Delivery Info:</span>
                       <span className="font-bold text-forest-900 block">{ord.buyer_name} ({ord.buyer_phone || 'Phone verified'})</span>
-                      <span className="text-slate-600 block">{ord.shipping_address || 'Coordinating staging farm pickup'}</span>
+                      <span className="text-slate-600 block">{ord.dropoff_address || ord.shipping_address || 'Buyer has not pinned a delivery destination yet'}</span>
+                      {ord.delivery_partner_id && <span className="text-fresh-dark block mt-2">Delivery partner: {ord.delivery_partner_name} · {ord.delivery_partner_vehicle_type}{ord.delivery_partner_phone && <> · <a href={`tel:${ord.delivery_partner_phone}`} className="underline">{ord.delivery_partner_phone}</a></>}</span>}
                     </div>
 
                     <div className="space-y-1">

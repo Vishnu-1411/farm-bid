@@ -58,7 +58,7 @@ export default function AdminDashboard() {
   const handleVerifySeller = async (userId, verify) => {
     try {
       await api.put(`/admin/users/${userId}/verify`, { verify });
-      setActionMsg(`Seller verification status updated to ${verify ? 'Verified' : 'Unverified'}.`);
+      setActionMsg(`Profile verification status updated to ${verify ? 'Verified' : 'Unverified'}.`);
       fetchAdminData();
       setTimeout(() => setActionMsg(null), 3000);
     } catch (err) {
@@ -317,7 +317,7 @@ export default function AdminDashboard() {
                       </span>
                     </td>
                     <td className="p-3 text-slate-700 font-medium">
-                      {u.farm_name || 'Individual'}
+                      {u.farm_name || (u.role === 'delivery_partner' ? `${u.vehicle_type || 'Vehicle'}${u.vehicle_registration ? ` · ${u.vehicle_registration}` : ''}` : 'Individual')}
                     </td>
                     <td className="p-3 text-slate-500">
                       {u.location || 'N/A'}
@@ -333,7 +333,7 @@ export default function AdminDashboard() {
                       )}
                     </td>
                     <td className="p-3 text-right space-x-1">
-                      {u.role === 'seller' && (
+                      {['seller', 'delivery_partner'].includes(u.role) && (
                         <button
                           onClick={() => handleVerifySeller(u.id, !u.is_verified)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
@@ -342,7 +342,7 @@ export default function AdminDashboard() {
                               : 'bg-fresh text-white hover:bg-fresh-dark'
                           }`}
                         >
-                          {u.is_verified ? 'Revoke Badge' : 'Verify Farm'}
+                          {u.is_verified ? 'Revoke Verification' : u.role === 'delivery_partner' ? 'Verify Driver' : 'Verify Farm'}
                         </button>
                       )}
                     </td>

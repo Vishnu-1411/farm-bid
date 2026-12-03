@@ -5,12 +5,12 @@ import { LocateFixed, MapPin } from 'lucide-react';
 
 const TAMIL_NADU_CENTER = [11.232, 77.106]; // Annur, Coimbatore district
 
-export default function FarmLocationMap({ latitude, longitude, onChange, readOnly = false }) {
+export default function FarmLocationMap({ latitude, longitude, onChange, readOnly = false, title = 'Exact farm pickup point', instructions = 'Tap the map to mark the farm entrance or pickup point.' }) {
   const mapElement = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
   const onChangeRef = useRef(onChange);
-  const [message, setMessage] = useState('Tap the map to mark the farm entrance or pickup point.');
+  const [message, setMessage] = useState(instructions);
 
   useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
 
@@ -25,7 +25,7 @@ export default function FarmLocationMap({ latitude, longitude, onChange, readOnl
     if (!readOnly) map.on('click', (event) => {
       const point = { latitude: Number(event.latlng.lat.toFixed(6)), longitude: Number(event.latlng.lng.toFixed(6)) };
       onChangeRef.current(point);
-      setMessage('Farm location pinned. Buyers can open these exact coordinates.');
+      setMessage('Map location pinned.');
     });
     mapRef.current = map;
     const timer = window.setTimeout(() => map.invalidateSize(), 100);
@@ -63,11 +63,11 @@ export default function FarmLocationMap({ latitude, longitude, onChange, readOnl
   };
 
   return (
-    <section className="rounded-2xl border border-forest-900/10 bg-white p-3 sm:p-4 space-y-2" aria-label="Farm pickup location map">
+    <section className="rounded-2xl border border-forest-900/10 bg-white p-3 sm:p-4 space-y-2" aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-forest-900">
           <MapPin className="h-4 w-4 text-earth" />
-          <span className="text-xs font-bold">Exact farm pickup point</span>
+          <span className="text-xs font-bold">{title}</span>
         </div>
         {!readOnly && <button type="button" onClick={locateMe} className="inline-flex items-center gap-1.5 rounded-lg border border-forest-900/15 px-2.5 py-1.5 text-[11px] font-bold text-forest-900 hover:bg-forest-50">
           <LocateFixed className="h-3.5 w-3.5" /> Use my location

@@ -17,6 +17,7 @@ const statsRoutes = require('./routes/stats');
 const uploadRoutes = require('./routes/upload');
 const reviewRoutes = require('./routes/reviews');
 const offerRoutes = require('./routes/offers');
+const deliveryRoutes = require('./routes/delivery');
 
 const app = express();
 const configuredOrigins = (process.env.CORS_ORIGIN || '*').split(',').map((origin) => origin.trim()).filter(Boolean);
@@ -40,6 +41,7 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/offers', offerRoutes);
+app.use('/api/delivery', deliveryRoutes);
 
 app.get('/api/health', async (req, res, next) => {
   try {

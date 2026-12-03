@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { createNotification } = require('../services/notificationService');
 
 exports.getSellerDashboard = async (req, res) => {
   try {
@@ -61,6 +62,12 @@ exports.getSellerDashboard = async (req, res) => {
         o.*,
         l.title as listing_title,
         l.images as listing_images,
+        l.latitude as pickup_latitude,
+        l.longitude as pickup_longitude,
+        dp.name as delivery_partner_name,
+        dp.phone as delivery_partner_phone,
+        dp.vehicle_type as delivery_partner_vehicle_type,
+        dp.vehicle_registration as delivery_partner_vehicle_registration,
         b.name as buyer_name,
         b.email as buyer_email,
         b.phone as buyer_phone, b.rating as buyer_rating, b.trust_rating as buyer_trust_rating,
@@ -68,6 +75,7 @@ exports.getSellerDashboard = async (req, res) => {
         EXISTS (SELECT 1 FROM reviews r WHERE r.order_id=o.id AND r.reviewer_id=$1) AS reviewed_by_me
        FROM orders o
        JOIN listings l ON o.listing_id = l.id
+       LEFT JOIN users dp ON dp.id = o.delivery_partner_id
        JOIN users b ON o.buyer_id = b.id
        WHERE o.seller_id = $1
        ORDER BY o.created_at DESC`,
@@ -155,6 +163,10 @@ exports.getBuyerDashboard = async (req, res) => {
         l.location as farm_location,
         l.latitude as farm_latitude,
         l.longitude as farm_longitude,
+        dp.name as delivery_partner_name,
+        dp.phone as delivery_partner_phone,
+        dp.vehicle_type as delivery_partner_vehicle_type,
+        dp.vehicle_registration as delivery_partner_vehicle_registration,
         s.name as seller_name,
         s.farm_name,
         s.phone as seller_phone,
@@ -163,6 +175,7 @@ exports.getBuyerDashboard = async (req, res) => {
         EXISTS (SELECT 1 FROM reviews r WHERE r.order_id=o.id AND r.reviewer_id=$1) AS reviewed_by_me
        FROM orders o
        JOIN listings l ON o.listing_id = l.id
+       LEFT JOIN users dp ON dp.id = o.delivery_partner_id
        JOIN users s ON o.seller_id = s.id
        WHERE o.buyer_id = $1
        ORDER BY o.created_at DESC`,
@@ -229,10 +242,12 @@ exports.updateOrderStatus = async (req, res) => {
     const isAdmin = req.user.role === 'admin';
     const isSeller = Number(orderBefore.seller_id) === Number(req.user.id);
     const isBuyer = Number(orderBefore.buyer_id) === Number(req.user.id);
-    if (!isAdmin && !isSeller && !isBuyer) return res.status(403).json({ error: 'You are not a participant in this order.' });
-    if (!isAdmin && ((status === 'delivered' && !isBuyer) || (status !== 'delivered' && !isSeller))) {
-      return res.status(403).json({ error: 'Sellers update dispatch status; buyers confirm delivery.' });
+    const isDeliveryPartner = Number(orderBefore.delivery_partner_id) === Number(req.user.id);
+    if (!isAdmin && !isSeller && !isBuyer && !isDeliveryPartner) return res.status(403).json({ error: 'You are not a participant in this order.' });
+    if (!isAdmin && ((status === 'delivered' && !isBuyer) || (status !== 'delivered' && !isSeller && !isDeliveryPartner))) {
+      return res.status(403).json({ error: 'Sellers or assigned delivery partners update dispatch status; buyers confirm delivery.' });
     }
+    if (!isAdmin && isDeliveryPartner && status !== 'in_transit') return res.status(403).json({ error: 'Delivery partners can only mark an assigned order in transit.' });
     if (!isAdmin && status === 'processing' && orderBefore.status !== 'processing') return res.status(400).json({ error: 'Order status cannot be moved backwards.' });
     if (!isAdmin && status === 'in_transit' && !['processing', 'in_transit'].includes(orderBefore.status)) return res.status(400).json({ error: 'Only processing orders can be dispatched.' });
     if (!isAdmin && status === 'delivered' && !['in_transit', 'delivered'].includes(orderBefore.status)) return res.status(400).json({ error: 'Confirm delivery after the order is in transit.' });
@@ -242,8 +257,13 @@ exports.updateOrderStatus = async (req, res) => {
     );
     const order = result.rows[0];
     const recipientId = isBuyer ? order.seller_id : order.buyer_id;
-    await query(`INSERT INTO notifications (user_id,title,message,type,link) VALUES ($1,$2,$3,$4,$5)`,
-      [recipientId, `Order ${status.replace('_',' ')}`, `Order #${order.id} status changed to ${status.replace('_',' ')}${tracking_number ? `; tracking: ${tracking_number}` : ''}.`, 'order_status', isBuyer ? '/dashboard/seller?tab=orders' : '/dashboard/buyer?tab=orders']);
+    await createNotification({
+      userId: recipientId,
+      title: `Order ${status.replace('_',' ')}`,
+      message: `Order #${order.id} status changed to ${status.replace('_',' ')}${tracking_number ? `; tracking: ${tracking_number}` : ''}.`,
+      type: 'order_status',
+      link: isBuyer ? '/dashboard/seller?tab=orders' : '/dashboard/buyer?tab=orders'
+    });
     res.json({ message: 'Order status updated successfully.', order });
   } catch (err) {
     console.error('updateOrderStatus error:', err);

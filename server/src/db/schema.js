@@ -27,6 +27,8 @@ async function initSchema() {
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS farm_longitude DOUBLE PRECISION;`);
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS trust_rating NUMERIC(3,2);`);
   await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS honesty_rating NUMERIC(3,2);`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS vehicle_type VARCHAR(80);`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS vehicle_registration VARCHAR(40);`);
 
   // Categories table
   await query(`
@@ -133,9 +135,23 @@ async function initSchema() {
       status VARCHAR(50) DEFAULT 'processing', -- 'pending_payment', 'paid', 'processing', 'in_transit', 'delivered'
       payment_method VARCHAR(100) DEFAULT 'Escrow Protection',
       tracking_number VARCHAR(100),
+      delivery_partner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      dropoff_address TEXT,
+      dropoff_latitude DOUBLE PRECISION,
+      dropoff_longitude DOUBLE PRECISION,
+      delivery_latitude DOUBLE PRECISION,
+      delivery_longitude DOUBLE PRECISION,
+      delivery_location_updated_at TIMESTAMP WITH TIME ZONE,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
   `);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_partner_id INTEGER REFERENCES users(id) ON DELETE SET NULL;`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS dropoff_address TEXT;`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS dropoff_latitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS dropoff_longitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_latitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_longitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_location_updated_at TIMESTAMP WITH TIME ZONE;`);
 
   // Messages table
   await query(`
@@ -207,6 +223,8 @@ async function initSchema() {
   await query(`CREATE INDEX IF NOT EXISTS idx_bids_bidder ON bids(bidder_id);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_messages_users ON messages(sender_id, receiver_id);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_orders_delivery_partner ON orders(delivery_partner_id, status);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_orders_delivery_queue ON orders(status, delivery_partner_id, created_at);`);
   await query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_order_reviewer ON reviews(order_id, reviewer_id) WHERE order_id IS NOT NULL AND reviewer_id IS NOT NULL;`);
   await query(`CREATE INDEX IF NOT EXISTS idx_reviews_target ON reviews(target_id, created_at DESC);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_price_offers_seller_status ON price_offers(seller_id, status, created_at DESC);`);

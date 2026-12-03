@@ -71,7 +71,7 @@ exports.getAllUsers = async (req, res) => {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const result = await query(
-      `SELECT id, name, email, role, phone, location, farm_name, is_verified, verification_doc, rating, created_at
+      `SELECT id, name, email, role, phone, location, farm_name, vehicle_type, vehicle_registration, is_verified, verification_doc, rating, created_at
        FROM users ${where} ORDER BY created_at DESC LIMIT 100`,
       params
     );
@@ -91,7 +91,7 @@ exports.verifySeller = async (req, res) => {
     const isVerified = verify !== false;
 
     const result = await query(
-      `UPDATE users SET is_verified = $1 WHERE id = $2 RETURNING id, name, email, is_verified, farm_name`,
+      `UPDATE users SET is_verified = $1 WHERE id = $2 AND role IN ('seller', 'delivery_partner') RETURNING id, name, email, role, is_verified, farm_name`,
       [isVerified, userId]
     );
 
@@ -106,12 +106,12 @@ exports.verifySeller = async (req, res) => {
       `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
       [
         user.id,
-        isVerified ? 'Farm Credentials Verified!' : 'Verification Status Updated',
+        isVerified ? (user.role === 'delivery_partner' ? 'Delivery partner profile verified' : 'Farm credentials verified') : 'Verification status updated',
         isVerified
-          ? 'Congratulations! Your farm and livestock seller credentials have been reviewed and verified by FarmBid compliance.'
-          : 'Your seller verification status was updated by platform compliance.',
+          ? (user.role === 'delivery_partner' ? 'Your delivery partner profile has been verified. You can now view and accept delivery jobs.' : 'Your farm and livestock seller credentials have been reviewed and verified by FarmBid compliance.')
+          : 'Your profile verification status was updated by FarmBid compliance.',
         'verification',
-        '/dashboard/seller'
+        user.role === 'delivery_partner' ? '/dashboard/delivery' : '/dashboard/seller'
       ]
     );
 

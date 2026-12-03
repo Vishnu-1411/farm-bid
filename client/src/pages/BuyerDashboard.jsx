@@ -15,13 +15,42 @@ import {
   Truck,
   User,
   ExternalLink,
-  MapPin
+  MapPin,
+  Phone
 } from 'lucide-react';
 import AuctionCard from '../components/common/AuctionCard';
 import BidModal from '../components/common/BidModal';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import TrustReviewForm from '../components/common/TrustReviewForm';
+import FarmLocationMap from '../components/common/FarmLocationMap';
+import DeliveryTrackingMap from '../components/common/DeliveryTrackingMap';
+
+function DeliveryDestinationForm({ order, onSaved }) {
+  const [address, setAddress] = useState(order.dropoff_address || '');
+  const [point, setPoint] = useState({ latitude: order.dropoff_latitude ?? '', longitude: order.dropoff_longitude ?? '' });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const saveDestination = async (event) => {
+    event.preventDefault();
+    setSaving(true); setError('');
+    try {
+      await api.put(`/delivery/orders/${order.id}/destination`, { address, ...point });
+      onSaved();
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || 'Could not save the delivery destination.');
+    } finally { setSaving(false); }
+  };
+  return (
+    <form onSubmit={saveDestination} className="rounded-2xl border border-forest-900/10 bg-white p-4 space-y-3">
+      <div><h5 className="text-sm font-bold text-forest-900">Set your delivery destination</h5><p className="text-[11px] text-slate-500 mt-1">Add an address and pin so nearby delivery partners can find this order.</p></div>
+      <input required maxLength={500} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Delivery address, village / town, district" className="w-full rounded-xl border border-forest-900/15 bg-forest-50/40 px-3 py-2.5 text-xs text-forest-900" />
+      <FarmLocationMap title="Pin the buyer delivery location" instructions="Tap the map to mark where the order should be delivered." latitude={point.latitude} longitude={point.longitude} onChange={setPoint} />
+      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+      <button disabled={saving || point.latitude === '' || point.longitude === ''} className="rounded-xl bg-forest-900 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{saving ? 'Saving destination…' : 'Save delivery destination'}</button>
+    </form>
+  );
+}
 
 export default function BuyerDashboard() {
   const { user } = useAuth();
@@ -318,6 +347,33 @@ export default function BuyerDashboard() {
                     >
                       <MapPin className="h-4 w-4 text-earth" /> Directions to farm pickup
                     </a>
+                  )}
+
+                  {ord.status === 'processing' && !ord.delivery_partner_id && (
+                    <DeliveryDestinationForm order={ord} onSaved={fetchBuyerDashboard} />
+                  )}
+
+                  {ord.delivery_partner_id && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-fresh/20 bg-fresh/5 p-4">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider font-extrabold text-fresh-dark">Delivery partner assigned</span>
+                          <p className="mt-1 text-sm font-bold text-forest-900">{ord.delivery_partner_name || 'FarmBid delivery partner'}{ord.delivery_partner_vehicle_type ? ` · ${ord.delivery_partner_vehicle_type}` : ''}</p>
+                          {ord.delivery_partner_vehicle_registration && <p className="text-[11px] text-slate-500 mt-0.5">Vehicle {ord.delivery_partner_vehicle_registration}</p>}
+                        </div>
+                        {ord.delivery_partner_phone ? <a href={`tel:${ord.delivery_partner_phone}`} className="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-4 py-2.5 text-xs font-bold text-white"><Phone className="w-4 h-4" />Call {ord.delivery_partner_phone}</a> : <span className="text-xs text-slate-500">Partner has not added a phone number.</span>}
+                      </div>
+                      {ord.dropoff_latitude != null && ord.dropoff_longitude != null && <DeliveryTrackingMap
+                        orderId={ord.id}
+                        pickupAddress={ord.farm_location}
+                        pickupLatitude={ord.farm_latitude}
+                        pickupLongitude={ord.farm_longitude}
+                        dropoffAddress={ord.dropoff_address}
+                        dropoffLatitude={ord.dropoff_latitude}
+                        dropoffLongitude={ord.dropoff_longitude}
+                        status={ord.status}
+                      />}
+                    </div>
                   )}
 
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs pt-1">
