@@ -25,6 +25,7 @@ import MessageModal from '../components/common/MessageModal';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../services/api';
+import FarmLocationMap from '../components/common/FarmLocationMap';
 
 export default function AuctionDetail() {
   const { id } = useParams();
@@ -46,7 +47,12 @@ export default function AuctionDetail() {
     fetchListing();
     joinAuction(id);
 
+    const pollTimer = (!import.meta.env.DEV && !import.meta.env.VITE_SOCKET_URL)
+      ? window.setInterval(() => fetchListing(true), 15000)
+      : null;
+
     return () => {
+      if (pollTimer) window.clearInterval(pollTimer);
       leaveAuction(id);
     };
   }, [id]);
@@ -98,9 +104,9 @@ export default function AuctionDetail() {
     };
   }, [socket, id]);
 
-  const fetchListing = async () => {
+  const fetchListing = async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       setError(null);
       const res = await api.get(`/listings/${id}`);
       setListing(res.data.listing);
@@ -280,6 +286,26 @@ export default function AuctionDetail() {
               {listing.description}
             </p>
           </div>
+
+          {listing.latitude != null && listing.longitude != null && (
+            <div className="bg-white rounded-3xl p-4 sm:p-6 border border-forest-900/10 shadow-premium space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display font-bold text-lg text-forest-900">Farm pickup location</h2>
+                  <p className="text-xs text-slate-500">Exact map pin shared by the farmer for pickup and delivery planning.</p>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${listing.latitude},${listing.longitude}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl bg-forest-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-forest-800"
+                >
+                  Open directions
+                </a>
+              </div>
+              <FarmLocationMap latitude={listing.latitude} longitude={listing.longitude} readOnly />
+            </div>
+          )}
 
           {/* DYNAMIC CATEGORY SPECIFICATIONS (Livestock vs Fresh Produce) */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-forest-900/10 shadow-premium space-y-6">

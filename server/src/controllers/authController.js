@@ -76,7 +76,7 @@ exports.login = async (req, res) => {
     }
 
     const result = await query(
-      `SELECT id, name, email, password, role, phone, location, farm_name, bio, avatar, is_verified, rating, review_count, created_at
+      `SELECT id, name, email, password, role, phone, location, farm_name, farm_latitude, farm_longitude, bio, avatar, is_verified, rating, review_count, created_at
        FROM users WHERE email = $1`,
       [email.toLowerCase().trim()]
     );
@@ -113,7 +113,7 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     const result = await query(
-      `SELECT id, name, email, role, phone, location, farm_name, bio, avatar, is_verified, rating, review_count, created_at
+      `SELECT id, name, email, role, phone, location, farm_name, farm_latitude, farm_longitude, bio, avatar, is_verified, rating, review_count, created_at
        FROM users WHERE id = $1`,
       [req.user.id]
     );
@@ -147,7 +147,14 @@ exports.getMe = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    const { name, phone, location, farm_name, bio, avatar } = req.body;
+    const { name, phone, location, farm_name, farm_latitude, farm_longitude, bio, avatar } = req.body;
+
+    if (farm_latitude != null && (!Number.isFinite(Number(farm_latitude)) || Number(farm_latitude) < -90 || Number(farm_latitude) > 90)) {
+      return res.status(400).json({ error: 'Farm latitude must be between -90 and 90 degrees.' });
+    }
+    if (farm_longitude != null && (!Number.isFinite(Number(farm_longitude)) || Number(farm_longitude) < -180 || Number(farm_longitude) > 180)) {
+      return res.status(400).json({ error: 'Farm longitude must be between -180 and 180 degrees.' });
+    }
 
     const result = await query(
       `UPDATE users
@@ -155,11 +162,13 @@ exports.updateProfile = async (req, res) => {
            phone = COALESCE($2, phone),
            location = COALESCE($3, location),
            farm_name = COALESCE($4, farm_name),
-           bio = COALESCE($5, bio),
-           avatar = COALESCE($6, avatar)
-       WHERE id = $7
-       RETURNING id, name, email, role, phone, location, farm_name, bio, avatar, is_verified, rating, review_count`,
-      [name, phone, location, farm_name, bio, avatar, req.user.id]
+           farm_latitude = COALESCE($5, farm_latitude),
+           farm_longitude = COALESCE($6, farm_longitude),
+           bio = COALESCE($7, bio),
+           avatar = COALESCE($8, avatar)
+       WHERE id = $9
+       RETURNING id, name, email, role, phone, location, farm_name, farm_latitude, farm_longitude, bio, avatar, is_verified, rating, review_count`,
+      [name, phone, location, farm_name, farm_latitude, farm_longitude, bio, avatar, req.user.id]
     );
 
     res.json({

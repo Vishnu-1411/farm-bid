@@ -11,7 +11,10 @@ async function getDb() {
       const { Pool } = require('pg');
       const pool = new Pool({
         connectionString: process.env.DATABASE_URL,
-        ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+        ssl: process.env.NODE_ENV === 'production' || process.env.VERCEL ? { rejectUnauthorized: false } : false,
+        max: process.env.VERCEL ? 5 : 10,
+        idleTimeoutMillis: 10000,
+        connectionTimeoutMillis: 10000
       });
       console.log('Connected to external PostgreSQL via DATABASE_URL');
       dbInstance = {
@@ -20,8 +23,15 @@ async function getDb() {
       };
       return dbInstance;
     } catch (err) {
+      if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+        throw err;
+      }
       console.warn('Failed to connect to external PostgreSQL, falling back to embedded PGlite:', err.message);
     }
+  }
+
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+    throw new Error('DATABASE_URL is required in production. Configure the Neon pooled connection string.');
   }
 
   // Persistent embedded PostgreSQL via PGlite

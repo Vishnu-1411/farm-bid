@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://farm-bid-2tiu.onrender.com/api' : '/api'),
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',

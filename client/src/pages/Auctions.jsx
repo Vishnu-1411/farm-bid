@@ -51,6 +51,12 @@ export default function Auctions() {
     fetchListings();
   }, [typeFilter, categoryFilter, statusFilter, sortFilter, searchQuery, sellerId, locationFilter, minPrice, maxPrice]);
 
+  useEffect(() => {
+    if (import.meta.env.DEV || import.meta.env.VITE_SOCKET_URL) return undefined;
+    const timer = window.setInterval(() => fetchListings(), 20000);
+    return () => window.clearInterval(timer);
+  }, [typeFilter, categoryFilter, statusFilter, sortFilter, searchQuery, sellerId, locationFilter, minPrice, maxPrice]);
+
   // Listen for real-time global bids
   useEffect(() => {
     if (!socket) return;

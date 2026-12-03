@@ -21,9 +21,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import FarmLocationMap from '../components/common/FarmLocationMap';
 
 export default function SellerDashboard() {
-  const { user, isSeller } = useAuth();
+  const { user, isSeller, refreshUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get('tab') || 'overview';
 
@@ -41,6 +42,8 @@ export default function SellerDashboard() {
   const [newIncrement, setNewIncrement] = useState('50');
   const [newDurationDays, setNewDurationDays] = useState('3');
   const [newLocation, setNewLocation] = useState(user?.location || 'Tamil Nadu, India');
+  const [farmLatitude, setFarmLatitude] = useState(user?.farm_latitude ?? '');
+  const [farmLongitude, setFarmLongitude] = useState(user?.farm_longitude ?? '');
   const [newImageUrl, setNewImageUrl] = useState('');
   // Livestock fields
   const [animalBreed, setAnimalBreed] = useState('');
@@ -97,6 +100,10 @@ export default function SellerDashboard() {
 
   const handleCreateListing = async (e) => {
     e.preventDefault();
+    if (farmLatitude === '' || farmLongitude === '') {
+      setFormErr('Mark your exact farm pickup point on the map before publishing.');
+      return;
+    }
     setCreating(true);
     setFormMsg(null);
     setFormErr(null);
@@ -111,6 +118,8 @@ export default function SellerDashboard() {
       category_id: newCatId,
       type: newType,
       location: newLocation,
+      latitude: Number(farmLatitude),
+      longitude: Number(farmLongitude),
       starting_price: parseFloat(newStartPrice),
       reserve_price: newReservePrice ? parseFloat(newReservePrice) : null,
       bid_increment: parseFloat(newIncrement),
@@ -140,6 +149,11 @@ export default function SellerDashboard() {
     };
 
     try {
+      await api.put('/auth/profile', {
+        location: newLocation,
+        farm_latitude: Number(farmLatitude),
+        farm_longitude: Number(farmLongitude)
+      });
       const res = await api.post('/listings', payload);
       setFormMsg('Auction listing created successfully and is now active!');
       // Reset form
@@ -148,6 +162,7 @@ export default function SellerDashboard() {
       setNewStartPrice('');
       setNewImageUrl('');
       fetchDashboard();
+      refreshUser();
       setTimeout(() => {
         setSearchParams({ tab: 'listings' });
         setFormMsg(null);
@@ -731,6 +746,15 @@ export default function SellerDashboard() {
                 />
               </div>
             </div>
+
+            <FarmLocationMap
+              latitude={farmLatitude}
+              longitude={farmLongitude}
+              onChange={({ latitude, longitude }) => {
+                setFarmLatitude(latitude);
+                setFarmLongitude(longitude);
+              }}
+            />
 
             {/* Image URL / Upload */}
             <div>

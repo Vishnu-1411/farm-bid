@@ -304,6 +304,17 @@ export default function BuyerDashboard() {
                     </div>
                   </div>
 
+                  {ord.farm_latitude != null && ord.farm_longitude != null && (
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${ord.farm_latitude},${ord.farm_longitude}`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-xl border border-forest-900/15 px-3 py-2 text-xs font-bold text-forest-900 hover:bg-forest-50"
+                    >
+                      <MapPin className="h-4 w-4 text-earth" /> Directions to farm pickup
+                    </a>
+                  )}
+
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs pt-1">
                     <span className="text-slate-600">
                       <strong>Tracking Number:</strong> {ord.tracking_number || 'Awaiting dispatch confirmation'}

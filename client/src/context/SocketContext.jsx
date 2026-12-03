@@ -10,8 +10,9 @@ export const SocketProvider = ({ children }) => {
   const { user } = useAuth();
 
   useEffect(() => {
-    // Connect to WebSocket server via proxy or direct port
-    const socketUrl = window.location.origin;
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? 'https://farm-bid-2tiu.onrender.com' : window.location.origin);
+    if (!socketUrl) return undefined;
+
     const socketInstance = io(socketUrl, {
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,

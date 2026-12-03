@@ -238,6 +238,8 @@ exports.createListing = async (req, res) => {
       category_id,
       type,
       location,
+      latitude,
+      longitude,
       starting_price,
       reserve_price,
       bid_increment,
@@ -266,6 +268,18 @@ exports.createListing = async (req, res) => {
       return res.status(400).json({
         error: 'Title, description, category, starting price, and auction time boundaries are required.'
       });
+    }
+
+    if (latitude != null && (!Number.isFinite(Number(latitude)) || Number(latitude) < -90 || Number(latitude) > 90)) {
+      return res.status(400).json({ error: 'Farm latitude must be between -90 and 90 degrees.' });
+    }
+    if (longitude != null && (!Number.isFinite(Number(longitude)) || Number(longitude) < -180 || Number(longitude) > 180)) {
+      return res.status(400).json({ error: 'Farm longitude must be between -180 and 180 degrees.' });
+    }
+    const farmLatitude = latitude == null ? req.user.farm_latitude : Number(latitude);
+    const farmLongitude = longitude == null ? req.user.farm_longitude : Number(longitude);
+    if (farmLatitude == null || farmLongitude == null) {
+      return res.status(400).json({ error: 'Mark the exact farm pickup point on the map before publishing this auction.' });
     }
 
     const start = new Date(start_time);
@@ -305,12 +319,12 @@ exports.createListing = async (req, res) => {
 
     const result = await query(
       `INSERT INTO listings (
-        seller_id, category_id, title, description, type, images, video_url, location, status,
+        seller_id, category_id, title, description, type, images, video_url, location, latitude, longitude, status,
         starting_price, current_bid, reserve_price, bid_increment, start_time, end_time, total_bids,
         animal_breed, animal_age, animal_gender, animal_weight, animal_health_record, animal_vaccination_status,
         produce_variety, produce_quantity, produce_unit, produce_harvest_date, produce_freshness_duration,
         is_organic_certified, organic_cert_details
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 0, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 0, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30)
       RETURNING *`,
       [
         req.user.id,
@@ -320,7 +334,9 @@ exports.createListing = async (req, res) => {
         type || 'livestock',
         JSON.stringify(imageList),
         video_url || null,
-        location || req.user.location || 'United States',
+        location || req.user.location || 'Tamil Nadu, India',
+        farmLatitude,
+        farmLongitude,
         status,
         startPriceNum,
         startPriceNum, // current_bid starts equal to starting_price
@@ -357,7 +373,7 @@ exports.createListing = async (req, res) => {
 exports.updateListing = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, description, location, reserve_price, bid_increment, is_featured } = req.body;
+    const { title, description, location, latitude, longitude, reserve_price, bid_increment, is_featured } = req.body;
 
     // Check ownership
     const check = await query('SELECT seller_id, status FROM listings WHERE id = $1', [id]);
@@ -374,12 +390,14 @@ exports.updateListing = async (req, res) => {
        SET title = COALESCE($1, title),
            description = COALESCE($2, description),
            location = COALESCE($3, location),
-           reserve_price = COALESCE($4, reserve_price),
-           bid_increment = COALESCE($5, bid_increment),
-           is_featured = COALESCE($6, is_featured)
-       WHERE id = $7
+           latitude = COALESCE($4, latitude),
+           longitude = COALESCE($5, longitude),
+           reserve_price = COALESCE($6, reserve_price),
+           bid_increment = COALESCE($7, bid_increment),
+           is_featured = COALESCE($8, is_featured)
+       WHERE id = $9
        RETURNING *`,
-      [title, description, location, reserve_price, bid_increment, is_featured, id]
+      [title, description, location, latitude, longitude, reserve_price, bid_increment, is_featured, id]
     );
 
     res.json({

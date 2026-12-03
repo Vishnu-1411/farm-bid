@@ -23,6 +23,8 @@ async function initSchema() {
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
   `);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS farm_latitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS farm_longitude DOUBLE PRECISION;`);
 
   // Categories table
   await query(`
@@ -81,6 +83,16 @@ async function initSchema() {
       is_featured BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
+  `);
+  await query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;`);
+  await query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;`);
+  await query(`
+    UPDATE listings l
+    SET latitude = u.farm_latitude, longitude = u.farm_longitude
+    FROM users u
+    WHERE l.seller_id = u.id
+      AND l.latitude IS NULL AND l.longitude IS NULL
+      AND u.farm_latitude IS NOT NULL AND u.farm_longitude IS NOT NULL
   `);
 
   // Bids table

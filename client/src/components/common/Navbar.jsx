@@ -138,7 +138,7 @@ export default function Navbar() {
                 <span className="ml-1 text-[10px] font-bold text-fresh bg-fresh-muted/50 px-1.5 py-0.5 rounded">TN</span>
               </span>
               <span className="text-[10px] uppercase tracking-wider text-forest-600 font-semibold -mt-1 hidden sm:block">
-                Direct from Tamil Nadu Farms • நேரடி விவசாயம்
+                Direct from Tamil Nadu Farms
               </span>
             </div>
           </Link>
