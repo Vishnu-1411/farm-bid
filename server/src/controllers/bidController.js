@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { createNotification } = require('../services/notificationService');
 
 let ioInstance = null;
 function setSocketIO(io) {
@@ -108,29 +109,23 @@ exports.placeBid = async (req, res) => {
 
     // 7. Notify previous bidder if outbid
     if (prevBidderId && prevBidderId !== bidderId) {
-      await query(
-        `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
-        [
-          prevBidderId,
-          'You have been outbid!',
-          `Another buyer has placed a higher bid of ₹${bidAmount.toLocaleString('en-IN')} on "${listing.title}". Bid again to reclaim the lead!`,
-          'outbid',
-          `/auctions/${listingId}`
-        ]
-      );
+      await createNotification({
+        userId: prevBidderId,
+        title: 'You have been outbid!',
+        message: `Another buyer has placed a higher bid of ₹${bidAmount.toLocaleString('en-IN')} on "${listing.title}". Bid again to reclaim the lead!`,
+        type: 'outbid',
+        link: `/auctions/${listingId}`
+      });
     }
 
     // 8. Notify seller of incoming bid
-    await query(
-      `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
-      [
-        listing.seller_id,
-        'New Bid Received!',
-        `A new bid of ₹${bidAmount.toLocaleString('en-IN')} was placed on "${listing.title}" by ${bidderName}.`,
-        'bid_placed',
-        `/auctions/${listingId}`
-      ]
-    );
+    await createNotification({
+      userId: listing.seller_id,
+      title: 'New Bid Received!',
+      message: `A new bid of ₹${bidAmount.toLocaleString('en-IN')} was placed on "${listing.title}" by ${bidderName}.`,
+      type: 'bid_placed',
+      link: `/auctions/${listingId}`
+    });
 
     // 9. Real-time push via Socket.IO
     if (ioInstance) {

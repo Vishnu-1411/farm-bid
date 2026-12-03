@@ -6,6 +6,9 @@ const { initSchema } = require('./db/schema');
 const { seedData } = require('./db/seed');
 const { setSocketIO } = require('./controllers/bidController');
 const { setSchedulerSocketIO, startAuctionScheduler } = require('./services/auctionScheduler');
+const jwt = require('jsonwebtoken');
+const { JWT_SECRET } = require('./middleware/auth');
+const { setNotificationSocketIO } = require('./services/notificationService');
 
 const server = http.createServer(app);
 const configuredOrigins = (process.env.CORS_ORIGIN || '*').split(',').map((origin) => origin.trim()).filter(Boolean);
@@ -16,10 +19,21 @@ const io = new Server(server, {
 
 setSocketIO(io);
 setSchedulerSocketIO(io);
+setNotificationSocketIO(io);
+io.use((socket, next) => {
+  const token = socket.handshake.auth?.token;
+  if (!token) return next();
+  try {
+    socket.user = jwt.verify(token, JWT_SECRET);
+    return next();
+  } catch {
+    return next(new Error('Invalid or expired session'));
+  }
+});
 io.on('connection', (socket) => {
+  if (socket.user?.id) socket.join(`user_${socket.user.id}`);
   socket.on('join_auction', (listingId) => socket.join(`auction_${listingId}`));
   socket.on('leave_auction', (listingId) => socket.leave(`auction_${listingId}`));
-  socket.on('join_user', (userId) => socket.join(`user_${userId}`));
 });
 
 async function bootstrap() {

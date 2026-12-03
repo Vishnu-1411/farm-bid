@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { createNotification, notifyBuyersAuctionStarted } = require('./notificationService');
 
 let ioInstance = null;
 
@@ -15,13 +16,18 @@ async function checkAuctionStatuses() {
       `UPDATE listings
        SET status = 'live'
        WHERE status = 'upcoming' AND start_time <= NOW()
-       RETURNING id, title, current_bid`,
+       RETURNING id, seller_id, title, current_bid`,
       []
     );
 
     if (upcomingToLive.rows.length > 0) {
-      upcomingToLive.rows.forEach(item => {
+      for (const item of upcomingToLive.rows) {
         console.log(`[AuctionScheduler] Auction #${item.id} ("${item.title}") is now LIVE.`);
+        try {
+          await notifyBuyersAuctionStarted(item);
+        } catch (notificationError) {
+          console.error(`[AuctionScheduler] Could not notify buyers for auction #${item.id}:`, notificationError);
+        }
         if (ioInstance) {
           ioInstance.emit('auction_status_changed', {
             listingId: item.id,
@@ -29,7 +35,7 @@ async function checkAuctionStatuses() {
             title: item.title
           });
         }
-      });
+      }
     }
 
     // 2. Conclude live auctions whose end time has passed
@@ -85,28 +91,22 @@ async function checkAuctionStatuses() {
         );
 
         // Notify winner
-        await query(
-          `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
-          [
-            topBid.bidder_id,
-            'Congratulations! You Won the Auction',
-            `You won the auction for "${listing.title}" with a winning bid of ₹${parseFloat(topBid.amount).toLocaleString('en-IN')}. Proceed to your orders to coordinate delivery.`,
-            'auction_won',
-            '/dashboard/buyer?tab=orders'
-          ]
-        );
+        await createNotification({
+          userId: topBid.bidder_id,
+          title: 'Congratulations! You Won the Auction',
+          message: `You won the auction for "${listing.title}" with a winning bid of ₹${parseFloat(topBid.amount).toLocaleString('en-IN')}. Proceed to your orders to coordinate delivery.`,
+          type: 'auction_won',
+          link: '/dashboard/buyer?tab=orders'
+        });
 
         // Notify seller
-        await query(
-          `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
-          [
-            listing.seller_id,
-            'Auction Successfully Concluded!',
-            `Your auction for "${listing.title}" ended with a winning bid of ₹${parseFloat(topBid.amount).toLocaleString('en-IN')} from ${topBid.bidder_name}.`,
-            'auction_ended',
-            '/dashboard/seller?tab=orders'
-          ]
-        );
+        await createNotification({
+          userId: listing.seller_id,
+          title: 'Your product has sold!',
+          message: `Your auction for "${listing.title}" ended with a winning bid of ₹${parseFloat(topBid.amount).toLocaleString('en-IN')} from ${topBid.bidder_name}. View the order to coordinate delivery.`,
+          type: 'auction_sold',
+          link: '/dashboard/seller?tab=orders'
+        });
 
         console.log(`[AuctionScheduler] Auction #${listingId} concluded. Winner: ${topBid.bidder_name} (₹${topBid.amount})`);
 
@@ -132,16 +132,13 @@ async function checkAuctionStatuses() {
         const noSaleMessage = topBid
           ? `Your auction for "${listing.title}" ended at ₹${Number(topBid.amount).toLocaleString('en-IN')}, below your minimum selling price of ₹${sellerFloor.toLocaleString('en-IN')}. No sale was created.`
           : `Your auction for "${listing.title}" ended without bids. You can adjust the quality-based opening price and relist.`;
-        await query(
-          `INSERT INTO notifications (user_id, title, message, type, link) VALUES ($1, $2, $3, $4, $5)`,
-          [
-            listing.seller_id,
-            topBid ? 'Minimum Selling Price Not Reached' : 'Auction Ended Without Bids',
-            noSaleMessage,
-            'auction_ended',
-            '/dashboard/seller?tab=listings'
-          ]
-        );
+        await createNotification({
+          userId: listing.seller_id,
+          title: topBid ? 'Minimum Selling Price Not Reached' : 'Auction Ended Without Bids',
+          message: noSaleMessage,
+          type: 'auction_ended',
+          link: '/dashboard/seller?tab=listings'
+        });
 
         console.log(topBid
           ? `[AuctionScheduler] Auction #${listingId} ended below its minimum selling price.`

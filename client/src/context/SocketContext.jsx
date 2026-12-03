@@ -7,13 +7,14 @@ const SocketContext = createContext(null);
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [latestGlobalBid, setLatestGlobalBid] = useState(null);
-  const { user } = useAuth();
+  const { token } = useAuth();
 
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? 'https://farm-bid-2tiu.onrender.com' : window.location.origin);
     if (!socketUrl) return undefined;
 
     const socketInstance = io(socketUrl, {
+      auth: token ? { token } : {},
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,
       reconnectionDelay: 2000
@@ -32,14 +33,7 @@ export const SocketProvider = ({ children }) => {
     return () => {
       socketInstance.disconnect();
     };
-  }, []);
-
-  // Join user-specific room for notifications
-  useEffect(() => {
-    if (socket && user?.id) {
-      socket.emit('join_user', user.id);
-    }
-  }, [socket, user?.id]);
+  }, [token]);
 
   const joinAuction = (listingId) => {
     if (socket) {

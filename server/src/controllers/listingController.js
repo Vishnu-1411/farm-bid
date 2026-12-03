@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { notifyBuyersAuctionStarted } = require('../services/notificationService');
 
 exports.getCategories = async (req, res) => {
   try {
@@ -377,6 +378,14 @@ exports.createListing = async (req, res) => {
         organic_cert_details || null
       ]
     );
+
+    if (status === 'live') {
+      try {
+        await notifyBuyersAuctionStarted(result.rows[0]);
+      } catch (notificationError) {
+        console.error(`[Listings] Could not notify buyers for new auction #${result.rows[0].id}:`, notificationError);
+      }
+    }
 
     res.status(201).json({
       message: 'Auction listing created successfully.',

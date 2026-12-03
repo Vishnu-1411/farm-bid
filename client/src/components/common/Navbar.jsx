@@ -20,10 +20,12 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSocket } from '../../context/SocketContext';
 
 export default function Navbar() {
   const { user, isAuthenticated, isSeller, isAdmin, logout } = useAuth();
   const { language, setLanguage } = useLanguage();
+  const { socket } = useSocket();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -57,6 +59,16 @@ export default function Navbar() {
       setWishlistCount(0);
     }
   }, [isAuthenticated, location.pathname]);
+
+  useEffect(() => {
+    if (!socket || !isAuthenticated) return undefined;
+    const handleNotification = (notification) => {
+      setNotifications((current) => [notification, ...current.filter((item) => item.id !== notification.id)].slice(0, 30));
+      if (!notification.is_read) setUnreadNotifsCount((count) => count + 1);
+    };
+    socket.on('user_notification', handleNotification);
+    return () => socket.off('user_notification', handleNotification);
+  }, [socket, isAuthenticated]);
 
   const fetchNotifications = async () => {
     try {
