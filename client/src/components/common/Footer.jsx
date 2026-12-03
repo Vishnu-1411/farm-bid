@@ -120,7 +120,7 @@ export default function Footer() {
             <div className="space-y-2.5 text-xs text-forest-200">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-earth shrink-0 mt-0.5" />
-                <span>Vishnu • FarmBid, Annur, Coimbatore, Tamil Nadu, India</span>
+                <span>Vishnu, Annur, Tamil Nadu, India</span>
               </div>
               <div className="flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-fresh shrink-0" />
